@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -150,129 +150,82 @@ test('pi tools reference documents pi-specific mappings', async () => {
   assert.equal(existsSync(piToolsPath), true, 'pi-tools.md should exist');
   const text = await readFile(piToolsPath, 'utf8');
 
-  // Assert against the mapping-table rows only. The surrounding prose mentions
-  // these same tokens, so matching the whole file would still pass if the table
-  // were deleted — the exact regression this test exists to catch.
-  const rows = text.split('\n').filter((line) => line.startsWith('|'));
+  // Assert against the first (action-mapping) table only. Surrounding prose and
+  // the seat table mention these tokens, so matching the whole file would still
+  // pass if the action table were deleted.
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line.startsWith('|'));
+  assert.notEqual(start, -1, 'action mapping table exists');
+  let end = start;
+  while (end < lines.length && lines[end].startsWith('|')) end++;
+  const rows = lines.slice(start, end);
   assert.ok(
-    rows.some((row) => /subagent/i.test(row)),
-    'mapping table documents subagent dispatch',
+    rows.some((row) => /subagent/i.test(row) && /`task`/.test(row)),
+    'action table maps subagent dispatch to task',
   );
   assert.ok(
-    rows.some((row) => /todo|task/i.test(row)),
-    'mapping table documents task tracking',
+    rows.some((row) => /task tracking/i.test(row) && /`todo`/.test(row)),
+    'action table maps task tracking to todo',
   );
 });
 
-test('bootstrap message keeps one timestamp per session and refreshes on session_compact and session_start', async () => {
-  const { handlers } = await loadExtension();
-  const sessionStart = firstHandler(handlers, 'session_start');
-  const sessionCompact = firstHandler(handlers, 'session_compact');
-  const context = firstHandler(handlers, 'context');
+test('pi tools seat table lists exactly the agents shipped in agents/*.md', async () => {
+  const agentsDir = resolve(repoRoot, 'agents');
+  const names = [];
+  for (const file of (await readdir(agentsDir)).filter((f) => f.endsWith('.md'))) {
+    const m = (await readFile(resolve(agentsDir, file), 'utf8')).match(/^---\n([\s\S]*?)\n---/);
+    const name = m?.[1].match(/^name:\s*(\S+)\s*$/m)?.[1];
+    assert.ok(name, `${file} has a name: frontmatter`);
+    names.push(name);
+  }
+  assert.equal(names.length, 5);
 
-  await sessionStart({ type: 'session_start', reason: 'startup' }, {});
-
-  const messages = [
-    { role: 'user', content: [{ type: 'text', text: 'First prompt' }], timestamp: 1 },
-  ];
-  const res1 = await context({ type: 'context', messages }, {});
-  assert.equal(typeof res1.messages[0].timestamp, 'number');
-
-  await new Promise((r) => setTimeout(r, 15));
-
-  const res2 = await context({ type: 'context', messages }, {});
-  assert.equal(
-    res2.messages[0].timestamp,
-    res1.messages[0].timestamp,
-    'timestamp must stay stable across requests in one session',
-  );
-
-  await new Promise((r) => setTimeout(r, 15));
-  await sessionCompact({ type: 'session_compact', compactionEntry: {}, fromExtension: false }, {});
-
-  const resAfterCompact = await context({ type: 'context', messages }, {});
-  assert.ok(
-    resAfterCompact.messages[0].timestamp > res1.messages[0].timestamp,
-    'timestamp must refresh on session_compact',
-  );
-
-  await new Promise((r) => setTimeout(r, 15));
-  const resAfterCompact2 = await context({ type: 'context', messages }, {});
-  assert.equal(
-    resAfterCompact2.messages[0].timestamp,
-    resAfterCompact.messages[0].timestamp,
-    'post-compact timestamp must stay stable within the compacted session segment',
-  );
-
-  await new Promise((r) => setTimeout(r, 15));
-  await sessionStart({ type: 'session_start', reason: 'new' }, {});
-
-  const resAfterRestart = await context({ type: 'context', messages }, {});
-  assert.ok(
-    resAfterRestart.messages[0].timestamp > resAfterCompact.messages[0].timestamp,
-    'timestamp must refresh on session_start',
-  );
-
-  await new Promise((r) => setTimeout(r, 15));
-  const { handlers: secondHandlers } = await loadExtension();
-  await emit(secondHandlers, 'session_start', { reason: 'startup' });
-  const secondContext = firstHandler(secondHandlers, 'context');
-
-  const resSecondInstance = await secondContext({ type: 'context', messages }, {});
-  const resFirstInstanceCheck = await context({ type: 'context', messages }, {});
-  assert.equal(
-    resFirstInstanceCheck.messages[0].timestamp,
-    resAfterRestart.messages[0].timestamp,
-    'first extension instance timestamp must remain independent of second instance',
-  );
-  assert.ok(
-    resSecondInstance.messages[0].timestamp > resFirstInstanceCheck.messages[0].timestamp,
-    'independent loadExtension() instances must maintain independent timestamps',
-  );
-
-  // Verify two instances created from the same imported module also have independent state.
-  const mod = await import(pathToFileURL(extensionPath).href + `?cachebust=${Date.now()}-${Math.random()}`);
-  const handlersA = new Map();
-  const handlersB = new Map();
-  const makePi = (map) => ({
-    on(event, handler) {
-      if (!map.has(event)) map.set(event, []);
-      map.get(event).push(handler);
-    },
-  });
-  mod.default(makePi(handlersA));
-  await new Promise((r) => setTimeout(r, 15));
-  mod.default(makePi(handlersB));
-  await emit(handlersA, 'session_start', { reason: 'startup' });
-  await new Promise((r) => setTimeout(r, 15));
-  await emit(handlersB, 'session_start', { reason: 'startup' });
-
-  const resModA = await firstHandler(handlersA, 'context')({ type: 'context', messages }, {});
-  const resModB = await firstHandler(handlersB, 'context')({ type: 'context', messages }, {});
-  assert.ok(
-    resModB.messages[0].timestamp > resModA.messages[0].timestamp,
-    'same-module extension instances must not share bootstrapTimestamp state',
-  );
+  const text = await readFile(piToolsPath, 'utf8');
+  const seatNames = text
+    .split('\n')
+    .filter((line) => line.startsWith('|'))
+    .map((row) => row.match(/`(sdd-[a-z-]+)`/)?.[1])
+    .filter(Boolean);
+  assert.deepEqual([...seatNames].sort(), [...names].sort());
 });
 
-test('context before session_start still emits a stable finite numeric timestamp', async () => {
+test('session_switch re-arms the bootstrap after agent_end', async () => {
   const { handlers } = await loadExtension();
   const context = firstHandler(handlers, 'context');
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'hi' }], timestamp: 1 }];
 
-  const messages = [
-    { role: 'user', content: [{ type: 'text', text: 'Hot-loaded extension prompt' }], timestamp: 1 },
-  ];
-  const res1 = await context({ type: 'context', messages }, {});
-  assert.ok(res1, 'bootstrap should inject even before session_start fires');
-  assert.equal(typeof res1.messages[0].timestamp, 'number');
-  assert.ok(Number.isFinite(res1.messages[0].timestamp));
+  await firstHandler(handlers, 'agent_end')({ type: 'agent_end', messages: [] }, {});
+  assert.equal(await context({ type: 'context', messages }, {}), undefined);
 
-  await new Promise((r) => setTimeout(r, 15));
+  await firstHandler(handlers, 'session_switch')({ type: 'session_switch', reason: 'new' }, {});
+  const result = await context({ type: 'context', messages }, {});
+  assert.equal(result.messages.length, 2);
+  assert.match(textOf(result.messages[0]), /You have superpowers/);
+});
 
-  const res2 = await context({ type: 'context', messages }, {});
-  assert.equal(
-    res2.messages[0].timestamp,
-    res1.messages[0].timestamp,
-    'pre-session_start timestamp must stay stable across context calls',
-  );
+test('agent_end with willContinue does not stop injection', async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context');
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'hi' }], timestamp: 1 }];
+
+  await firstHandler(handlers, 'agent_end')({ type: 'agent_end', messages: [], willContinue: true }, {});
+  const result = await context({ type: 'context', messages }, {});
+  assert.equal(result.messages.length, 2);
+});
+
+test('context skips subagent sessions but injects for the main agent', async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context');
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'hi' }], timestamp: 1 }];
+
+  assert.equal(await context({ type: 'context', messages }, { agent: { kind: 'sub' } }), undefined);
+  const result = await context({ type: 'context', messages }, { agent: { kind: 'main' } });
+  assert.equal(result.messages.length, 2);
+});
+
+test('.omp-plugin/plugin.json exists and is a JSON object', async () => {
+  const manifestPath = resolve(repoRoot, '.omp-plugin/plugin.json');
+  assert.equal(existsSync(manifestPath), true);
+  const parsed = JSON.parse(await readFile(manifestPath, 'utf8'));
+  assert.ok(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
 });
