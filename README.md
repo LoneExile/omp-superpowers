@@ -45,7 +45,7 @@ To move to the newest release later, run `omp plugin upgrade @loneexile/omp-supe
 <details>
 <summary><b>Versions, upgrading and other ways to install</b></summary>
 
-Releases are versioned `<upstream version>-omp.<n>`: `7.1.0-omp.1` is upstream v7.1.0 plus this fork's first iteration on it. [CHANGELOG.md](CHANGELOG.md) lists each release. To pin another one, uninstall and install it by version:
+Releases are versioned `<upstream version>-omp.<n>`: `7.1.0-omp.2` is upstream v7.1.0 plus this fork's second iteration on it. [CHANGELOG.md](CHANGELOG.md) lists each release. To pin another one, uninstall and install it by version:
 
 ```bash
 omp plugin uninstall @loneexile/omp-superpowers

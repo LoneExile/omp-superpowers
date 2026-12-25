@@ -6,33 +6,57 @@ A version is `<upstream version>-omp.<n>`: the upstream release this fork is syn
 
 ## [Unreleased]
 
-A second full review of 7.1.0-omp.1, in a new session. Everything below was found by it.
+## [7.1.0-omp.2] - 2026-12-25
+
+A bug you report now gets fixed instead of discussed, and cleaning up after a merge no longer deletes the folder you are working in.
+
+### Upgrade
+
+```bash
+omp plugin upgrade @loneexile/omp-superpowers
+```
+
+Then restart omp. A plan you are halfway through carries on where it stopped. Coming from 7.0.2? Read the notes for [7.1.0-omp.1](https://github.com/LoneExile/omp-superpowers/releases/tag/v7.1.0-omp.1) too: it has the bigger changes and one recommended setting.
+
+### What you will notice
+
+| When you | 7.1.0-omp.1 | This release |
+|---|---|---|
+| report a bug: "`spend list` with no file name prints `no such file: undefined`. Fix it." | found the cause, then stopped to ask (4 of 4 runs) | finds the cause and fixes it (7 of 7) |
+| merge while your session is inside the branch's worktree | deleted the folder your session was in (4 of 5) | asks you to `/move` out first (2 of 2) |
+| merge a branch whose worktree is under `~/.omp/wt/` | took the worktree for someone else's and left it behind (2 of 3) | removes it (5 of 5) |
+
+Asking for a *change* in how something works still waits for your yes. A change to security or login still gets a written design first, in 19 of 20 runs, the same as before.
 
 ### Fixed
 
-- **A bug you report gets fixed, without an approval step.** "`spend list` with no file name prints `no such file: undefined`. Fix it." counted as a change to existing behavior, so the agent found the cause and then stopped to ask, in 4 of 4 runs. Now it finds the cause and fixes it, test first, in 7 of 7. A request to change how something works still waits for your yes, and a change to security or login still gets a written design first (19 of 20 runs, as in 7.1.0-omp.1).
-- **A command that adds up amounts is no longer sized as a money project.** The never-small list now says payments or billing.
-- **The agent cleans up its own worktree under `~/.omp/wt/`.** In a later session it took that worktree for someone else's and left it, with its branch, in 2 of 3 runs. Now it removed it in 5 of 5.
-- **It no longer deletes the folder your session is running in.** After a merge it did in 4 of 5 runs, and omp's tools then pointed at nothing. Now it asks you to `/move` out first (2 of 2).
-- **A failed checkout stops the merge.** If the base branch could not be checked out, the commands went on and merged into whatever branch was.
-- **A tag in an ovnfs checkout is noticed even when your folder has its commit.**
-- **Work a task forgot to commit is caught before its review.** A new file nobody added passes every test in the folder but is missing from the review and the merge.
-- **Resuming a plan leaves your own unfinished merge alone.** The skill told the agent to abort any merge in progress. Now it aborts only a merge of one of the plan's own task branches, and asks about any other. (The agents asked in 2 of 2 runs with either text.)
-- **Tests that failed before the plan started don't count against it**, once you say to go on despite them.
-- **The final review and its fix are recorded when they are sent.** A resumed session finishes a half-done fix instead of starting over, and runs the review again only when its result was lost with the old session.
-- The visual companion has a start command that works in omp. The old one used a path that does not exist in your project.
-- `/wt` alone does not start the agent, so the prompts and the README now tell you to say go after it.
+- **A merge can't land on the wrong branch.** If the base branch could not be checked out, the commands carried on and merged into whichever branch was. Now they stop.
+- **A command that adds up amounts is a small change.** "Add `spend total`" was sized as a money project. Only payments and billing are now.
+- **Tests that failed before a plan started don't count against it**, once you say to go on despite them.
+- **A plan interrupted during its final review picks up where it was.** A half-done fix is finished and reviewed again. If the review's result was lost with the old session, the review runs again.
+- **The visual companion starts in omp.** Its start command used a path that does not exist in your project.
+- **`/wt <branch>` needs a second message.** It moves the session but does not start the agent, so the prompts and the README now tell you to say go.
+
+In three more places the instructions were wrong or said nothing. The agents did the right thing in every run anyway, and now the text says it too:
+
+- Resuming a plan leaves your own unfinished merge alone and asks about it.
+- A new file a task forgot to commit is caught before the review. It passes every test in your folder but would be missing from the merge.
+- A tag that exists only in an ovnfs checkout is listed before the checkout is removed.
 
 ### Tested for the first time
 
-7.1.0-omp.1 listed these as not tested. Each ran 3 times, picking up a plan from a prepared state, and ended with a clean final review and no leftovers:
+7.1.0-omp.1 listed these as not tested. Each ran 3 times from a prepared, half-finished plan, and all 6 runs ended with a clean final review:
 
-- **Two parallel tasks whose merge conflicts.** The merge was aborted, the later task was rebased with both changes kept, and the full suite ran on the result.
+- **Two parallel tasks whose merge conflicts.** The merge was aborted, the later task was rebased with both changes kept, and the full test suite passed on the result.
 - **A third fix round.** It went to the stronger implementer every time, and the bug that had survived two rounds was gone.
 
-Still not tested: vibe mode, omp versions before 19.8.14, and machines without Anthropic models.
+### Known limits
 
-Runs are on omp 19.8.14 with claude-sonnet-5-6, plus one or two with claude-opus-5-6 in most groups. Counts and prompts are in the [test results](docs/specs/2026-12-25-sync-v7.1.0-results.md#second-review).
+- **Don't use Haiku to clean up an ovnfs checkout.** It usually skips the checks, and then a half-done branch or a stash is deleted without asking (6 of 6 runs on 7.1.0-omp.1).
+- When a checkout held two leftover files, 3 of 19 runs on 7.1.0-omp.1 asked about only one of them. The checkout stayed each time.
+- Not tested: a final-review fix still running when the session is compacted, a task that still fails after its third fix round, vibe mode, omp versions before 19.8.14, and machines without Anthropic models.
+
+Numbers come from live runs on omp 19.8.14 with claude-sonnet-5-6, plus one or two with claude-opus-5-6 in most groups. Prompts and counts are in the [test results](https://github.com/LoneExile/omp-superpowers/blob/v7.1.0-omp.2/docs/specs/2026-12-25-sync-v7.1.0-results.md#second-review).
 
 ## [7.1.0-omp.1] - 2026-12-25
 
@@ -324,7 +348,8 @@ First release, synced to upstream [v6.4.2](https://github.com/obra/superpowers/b
 - The fork's rewritten subagent-driven-development text invokes its helper scripts through `bash` as well, so a package extractor that drops exec bits cannot break them.
 - `sdd-final-reviewer` carries upstream's new review rules from `code-reviewer.md`, the template it replaces in SDD's final review: the spec is a vision document (behavior it is silent on is graded by what a reasonable person expects), and a "Declined to judge" section that the controller rules on and ledgers like a plan conflict.
 
-[Unreleased]: https://github.com/LoneExile/omp-superpowers/compare/v7.1.0-omp.1...HEAD
+[Unreleased]: https://github.com/LoneExile/omp-superpowers/compare/v7.1.0-omp.2...HEAD
+[7.1.0-omp.2]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.1.0-omp.2
 [7.1.0-omp.1]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.1.0-omp.1
 [7.0.2-omp.4]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.0.2-omp.4
 [7.0.2-omp.3]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.0.2-omp.3
