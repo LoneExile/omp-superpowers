@@ -50,9 +50,10 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
-If `GIT_DIR != GIT_COMMON`, or in an ovnfs checkout
-(`git config --get ovnfs.checkout` prints its name), list files that exist
-only in this worktree or checkout:
+In an ovnfs checkout (`git config --get ovnfs.checkout` prints its name), run
+both checks below too: there `GIT_DIR == GIT_COMMON`.
+
+If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
 
 ```bash
 git status --porcelain -uall
@@ -69,13 +70,21 @@ refusing. From the top of the worktree or checkout, check for surviving
 directories there too:
 
 ```bash
-find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
+find .superpowers -mindepth 2 -maxdepth 2 -type d \( -path '*.superpowers/sdd/*' -o -path '*.superpowers/brainstorm/*' \) 2>/dev/null || true
 ```
+
+Keep the single starting directory: omp's built-in `find`, given one that
+does not exist and one that does, prints nothing and no error.
 
 Each printed directory (an unfinished or sibling plan workspace, or a
 persisted `--project-dir` brainstorm session) counts alongside the
 `git status` listing above and stops cleanup until your human partner
 decides (see Step 6).
+
+On omp, run these two checks in a `bash` call of their own, here and before
+any removal, never chained to a merge or a test run: omp shortens long
+output, and a file cut from the list is one your human partner never gets
+asked about.
 
 This determines which menu to show and how cleanup works:
 
@@ -250,17 +259,29 @@ repository."
 **Discard:** in the checkout, `git switch <base-branch>` and
 `git branch -D <feature-branch>`. The branch never reached the folder.
 
-**The checkout itself:** after Option 1 or a discard, run both Step 2 checks
-again, at the top of the checkout. If either prints anything, stop: those
-files exist nowhere else, and `ovnfs rm` deletes uncommitted and git-ignored
-files alike without refusing. Leave the checkout and its files as they are
-and ask Step 6's question with the file list, naming the checkout where it
-says worktree. Copying the files out first is option b, so it needs their
-answer too; no answer means the checkout stays. If both print nothing, remove
-the checkout with `ovnfs rm <checkout>`, run from the folder, only if this
-session opened it with `ovnfs new` and the session's working directory is not
-inside it. Otherwise leave it and tell your human partner that
-`ovnfs rm <checkout>`, run from their folder, removes it.
+**The checkout itself:** after Option 1 or a discard, from the folder, check
+what only the checkout holds. `ovnfs rm` never refuses: it deletes
+uncommitted files, git-ignored files and commits the folder never got.
+
+- Files: both Step 2 checks, against the checkout's path
+  (`git -C "$WORKTREE_PATH" status --porcelain -uall`, and the
+  `find "$WORKTREE_PATH/.superpowers" …` line of Step 6), print nothing.
+- Commits, after Option 1: the checkout's HEAD
+  (`git -C "$WORKTREE_PATH" rev-parse HEAD`) is in the folder's base branch
+  (`git merge-base --is-ancestor <that sha> <base-branch>`).
+
+If a check lists files, stop. Leave the checkout as it is and ask Step 6's
+question, where `<path>` is the checkout, "worktree" means the checkout and
+`<main repo root>` is the folder. Copying the files out unasked is choosing
+(b) for them; no answer means the checkout stays. On (a), commit in the
+checkout, then repeat Option 1 from `ovnfs apply`, so the folder has the
+commit. On (b), never overwrite a file the folder already has: ask.
+
+Once every check passes, remove the checkout with `ovnfs rm <checkout>`, run
+from the folder, only if this session opened it with `ovnfs new` and the
+session's working directory is not inside it. Otherwise leave it and tell
+your human partner that `ovnfs rm <checkout>`, run from their folder, removes
+it.
 
 ## Step 6: Cleanup Workspace
 
@@ -278,7 +299,7 @@ created this worktree — we own cleanup:
 
 Run the block below only when both Step 2 checks, re-run against
 `"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
-`find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
+`find "$WORKTREE_PATH/.superpowers" -mindepth 2 -maxdepth 2 -type d \( -path '*.superpowers/sdd/*' -o -path '*.superpowers/brainstorm/*' \) 2>/dev/null || true`),
 print nothing (`git worktree remove` deletes `.superpowers/` without
 refusing):
 
