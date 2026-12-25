@@ -48,10 +48,12 @@ take each task by its last ledger line:
 Then the final review's own lines
 (`skill://subagent-driven-development/references/final-review.md`), the last
 one first:
-- `Final: fix dispatched`: the findings are in
-  `<workspace>/final-fix-brief.md`. Go by the commits since FIX_BASE,
-  `<workspace>/final-fix-report.md` and `git status`: hand what is not fixed
-  yet to a fresh `sdd-implementer`, then run the one scoped re-review. The
+- `Final: fix dispatched`: read `agent://<id>` first, and wait for a fix
+  still running: a second implementer in the same checkout would overwrite
+  it. If the read fails, go by the commits since FIX_BASE,
+  `<workspace>/final-fix-report.md` and `git status`, and hand what is not
+  fixed yet of `<workspace>/final-fix-brief.md` to a fresh
+  `sdd-implementer`. Either way, then run the one scoped re-review. The
   final review itself is not repeated.
 - `Final: review dispatched`: read `agent://<id>`. If it answers, go on from
   that result, or wait for a review still running. If the read fails, as it
