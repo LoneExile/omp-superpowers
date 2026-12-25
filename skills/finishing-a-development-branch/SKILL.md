@@ -17,9 +17,9 @@ A file in a worktree that was never committed (anything `git status
 --porcelain` lists) exists nowhere else: not on any branch, not in git
 history, not recoverable. Do not delete it yourself, by any route: no
 `rm`, no `git clean`, no `git stash`, no `git checkout`/`git restore`, no
-`git worktree remove --force`. "Clean up", "remove the worktree" and
-"delete the branch" do not cover these files. Only your human partner's
-answer about these specific files does.
+`git worktree remove --force`, no `ovnfs rm`. "Clean up", "remove the
+worktree" and "delete the branch" do not cover these files. Only your human
+partner's answer about these specific files does.
 
 If you ask and get no answer (the question is skipped, the session is
 non-interactive, or they don't reply), the answer is **keep them**: leave
@@ -50,20 +50,23 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
-If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
+If `GIT_DIR != GIT_COMMON`, or in an ovnfs checkout
+(`git config --get ovnfs.checkout` prints its name), list files that exist
+only in this worktree or checkout:
 
 ```bash
 git status --porcelain -uall
 ```
 
-If it prints anything, the worktree cannot be cleaned up until your human
-partner decides what happens to those files (see Step 6). Tests and the
-chosen integration can still go ahead.
+If it prints anything, the worktree or checkout cannot be cleaned up until
+your human partner decides what happens to those files (see Step 6). Tests
+and the chosen integration can still go ahead.
 
 Superpowers' own plan workspaces and persisted brainstorm sessions ignore
 themselves, so `git status` omits them and Step 6's `git worktree remove`
-deletes them without refusing. From the top of the worktree, check for
-surviving directories there too:
+deletes them without refusing; `ovnfs rm` deletes every file without
+refusing. From the top of the worktree or checkout, check for surviving
+directories there too:
 
 ```bash
 find .superpowers/sdd .superpowers/brainstorm -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true
@@ -247,12 +250,17 @@ repository."
 **Discard:** in the checkout, `git switch <base-branch>` and
 `git branch -D <feature-branch>`. The branch never reached the folder.
 
-**The checkout itself:** after Option 1 or a discard, remove it with
-`ovnfs rm <checkout>`, run from the folder, only if this session opened it
-with `ovnfs new`, the session's working directory is not inside it, and
-`git status --porcelain` in it prints nothing. Otherwise leave it and tell
-your human partner that `ovnfs rm <checkout>`, run from their folder,
-removes it.
+**The checkout itself:** after Option 1 or a discard, run both Step 2 checks
+again, at the top of the checkout. If either prints anything, stop: those
+files exist nowhere else, and `ovnfs rm` deletes uncommitted and git-ignored
+files alike without refusing. Leave the checkout and its files as they are
+and ask Step 6's question with the file list, naming the checkout where it
+says worktree. Copying the files out first is option b, so it needs their
+answer too; no answer means the checkout stays. If both print nothing, remove
+the checkout with `ovnfs rm <checkout>`, run from the folder, only if this
+session opened it with `ovnfs new` and the session's working directory is not
+inside it. Otherwise leave it and tell your human partner that
+`ovnfs rm <checkout>`, run from their folder, removes it.
 
 ## Step 6: Cleanup Workspace
 
@@ -263,6 +271,7 @@ and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
 Step 2, from before that directory change.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
+(An ovnfs checkout: *The checkout itself*, end of Step 5.)
 
 **If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
 created this worktree — we own cleanup:
