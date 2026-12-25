@@ -357,16 +357,37 @@ const readRule =
   'Only a result without a note ends the file. ' +
   'Never act on a partial read.';
 
-test('every agent and template that reads handoff files carries the read rule', async () => {
+test('every file that sends an agent to a handoff file carries the read rule', async () => {
   const files = (await readdir(resolve(repoRoot, 'agents'))).filter((f) => f.endsWith('.md')).map((f) => `agents/${f}`);
   for (const name of ['implementer', 'task-reviewer', 're-review']) {
     files.push(`skills/subagent-driven-development/${name}-prompt.md`);
   }
   assert.equal(files.length, 8);
+  files.push(
+    'skills/subagent-driven-development/SKILL.md',
+    'skills/executing-plans/SKILL.md',
+    'skills/using-superpowers/references/pi-tools.md',
+    'skills/brainstorming/builder-check-prompt.md',
+  );
   for (const file of files) {
     const text = (await readFile(resolve(repoRoot, file), 'utf8')).replace(/\s+/g, ' ');
     assert.ok(text.includes(readRule), `${file} is missing the read rule`);
     assert.doesNotMatch(text, /returns up to 3,000|:1-3000/, `${file} still has the old read rule`);
+  }
+});
+
+// omp shortens a file read by its path on disk; the same file under skill://
+// arrives whole. No skill may send the agent to its own files by path.
+test('the bootstrap and brainstorming read skill files through skill://', async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context');
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'hi' }], timestamp: 1 }];
+  const bootstrap = textOf((await context({ type: 'context', messages }, {})).messages[0]);
+  assert.match(bootstrap, /`skill:\/\/<name>\/<file>`/);
+  const brainstorming = await readFile(resolve(repoRoot, 'skills/brainstorming/SKILL.md'), 'utf8');
+  assert.doesNotMatch(brainstorming, /in this directory/);
+  for (const file of ['small-change.md', 'builder-check-prompt.md', 'visual-companion.md']) {
+    assert.ok(brainstorming.includes(`skill://brainstorming/${file}`), `${file} is not read through skill://`);
   }
 });
 

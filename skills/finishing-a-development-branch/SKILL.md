@@ -243,12 +243,14 @@ repository and changes no file there. Then merge in the folder, with the
 `<base-branch>` and `git status --porcelain` prints nothing, run `git pull`,
 `git merge <feature-branch>` and the tests there, and once they pass,
 `git branch -d <feature-branch>`. Otherwise stop and tell your human partner
-that `<feature-branch>` is now in their repository and why you did not
-merge it. `ovnfs apply <checkout> --branch <base-branch>` while the folder
-has `<base-branch>` checked out moves that branch and its index but leaves
-the folder's files as they were, so the merge shows there as uncommitted
-changes that undo it. Plain `ovnfs apply <checkout>`, without `--branch`,
-brings the changes back as uncommitted edits, without the commits.
+that `<feature-branch>` is now in their repository and why you did not merge
+it. If the merged tests fail, stop as Option 1 above does: keep the branch
+and the checkout, and skip *The checkout itself* below.
+`ovnfs apply <checkout> --branch <base-branch>` while the folder has
+`<base-branch>` checked out moves that branch and its index but leaves the
+folder's files as they were, so the merge shows there as uncommitted changes
+that undo it. Plain `ovnfs apply <checkout>`, without `--branch`, brings the
+changes back as uncommitted edits, without the commits.
 
 **Option 2:** as above; the push goes from the checkout.
 

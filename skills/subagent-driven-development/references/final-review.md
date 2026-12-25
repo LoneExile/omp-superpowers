@@ -17,31 +17,33 @@ handoff) are not steps.
 ## The final whole-branch review
 
 The final whole-branch review gets a package too: run
-`bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
-from the working tree you're executing in (MERGE_BASE = the commit the
+`bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute
+path, from the working tree you're executing in (MERGE_BASE = the commit the
 branch started from, e.g. `git merge-base main HEAD`) and include the
-printed path in the final review dispatch, so the final reviewer reads
-one file instead of re-deriving the branch diff with git commands. Dispatch
-`sdd-final-reviewer` (the deepest seat, once per plan) with a `solutionSpace` line ("review only: the branch is given; nothing to design")
-and a `task` that says the plan ran subagent-driven and names:
-the package path; the plan/spec paths; every `review per-task` task with its
-class, which had its own task review (so the last review spends its depth
-on the seams around them); every `review at final` task, which had none, so
-the final reviewer does the task review's work on it first; the ledger's
-deferred-minor and parked-with-ruling lines verbatim; every `rebased` and
-`Wave <K>: fix` line (code no task review saw); and every `Task <N>:
-applied … proof:` line, a fix you applied yourself on the proven-trivial
-route without a re-review (the reviewer checks those as if unreviewed). Do not
-paste requesting-code-review's `code-reviewer.md` into the dispatch — that
+printed path in the final review dispatch, so the final reviewer reads one
+file instead of re-deriving the branch diff with git commands. Dispatch
+`sdd-final-reviewer` (the deepest seat, once per plan) with a
+`solutionSpace` line ("review only: the branch is given; nothing to design")
+and a `task` that says the plan ran subagent-driven and names: the package
+path; the plan/spec paths; the plan's Review Focus section verbatim if it
+has one; every `review per-task` task with its class, which had its own task
+review (so the last review spends its depth on the seams around them); every
+`review at final` task, which had none, so the final reviewer does the task
+review's work on it first; the ledger's deferred-minor and
+parked-with-ruling lines verbatim; every `rebased` and `Wave <K>: fix` line
+(code no task review saw); and every `Task <N>: applied … proof:` line, a
+fix you applied yourself on the proven-trivial route without a re-review
+(the reviewer checks those as if unreviewed). Do not paste
+requesting-code-review's `code-reviewer.md` into the dispatch — that
 template asks a prose "Ready to merge?" and has no slot for the package or
 the ledger; the agent reads that file's review rubric itself. The agent
 file's `<output>` governs: findings with file:line, a `### Ledger triage`
-section (each line → fix-before-merge | accept, with reason), a `### Declined
-to judge` section, and a closing **Mergeable:** yes | no. Those sections come
-last, so read the whole result at `agent://<id>` before you act. Every "Declined to judge" line is a ruling you
-make and ledger, exactly like a plan conflict — `Final: Ruling: <behavior
-the reviewer set aside> — <what a reasonable person using this software
-gets, and why that stands or why it is now a finding> — <cost if wrong>`;
+section (each line → fix-before-merge | accept, with reason), a
+`### Declined to judge` section, and a closing **Mergeable:** yes | no.
+Those sections come last, so read the whole result at `agent://<id>` before
+you act. Every "Declined to judge" line is a ruling you make and ledger,
+exactly like a plan conflict —
+`Final: Ruling: <behavior the reviewer set aside> — <what a reasonable person using this software gets, and why that stands or why it is now a finding> — <cost if wrong>`;
 one that becomes a finding joins the findings below.
 
 If the final whole-branch review returns findings, dispatch ONE fix subagent

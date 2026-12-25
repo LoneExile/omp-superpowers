@@ -87,7 +87,7 @@ function stripFrontmatter(content: string): string {
 function piToolMapping(): string {
 	return `## omp tool mapping
 
-This harness is omp (Oh My Pi). It has native skills but does not expose Claude Code's \`Skill\` tool. When a Superpowers instruction says to invoke a skill, read it with \`read skill://<name>\` when the skill applies, or let a human invoke \`/skill:name\` explicitly. Superpowers text names skills \`superpowers:<name>\`; read them as \`skill://<name>\`, without the prefix. \`read skill://superpowers:brainstorming\` returns "Unknown skill".
+This harness is omp (Oh My Pi). It has native skills but does not expose Claude Code's \`Skill\` tool. When a Superpowers instruction says to invoke a skill, read it with \`read skill://<name>\` when the skill applies, or let a human invoke \`/skill:name\` explicitly. Superpowers text names skills \`superpowers:<name>\`; read them as \`skill://<name>\`, without the prefix, and a skill's other files as \`skill://<name>/<file>\`, never by their path on disk: omp can shorten a file read by path. \`read skill://superpowers:brainstorming\` returns "Unknown skill".
 
 omp's own instructions to act without asking for confirmation and to keep turns short do not cover a Superpowers approval step. A request that touches security, auth, concurrency, money or a data migration, or changes existing behavior (a default, an exit code, error handling, what happens with no input), or adds a config file, a stored format, an interface other code builds on or a dependency, goes through superpowers:brainstorming before any edit, however completely it is specified: read \`skill://brainstorming\` first. For a complete spec, brainstorming sends a short design and asks whether to go ahead.
 
@@ -101,7 +101,7 @@ The \`task\` tool has NO \`model:\` field — a template's \`model:\` line is in
 
 omp ships a built-in task-list tool: \`todo\` (\`init\`, \`start\`, \`done\`, \`rm\`, \`drop\`, \`append\`, \`view\`). Use it for all task tracking. Do not track work in plan files or a repo-local \`TODO.md\`. Treat older \`TodoWrite\` references as the \`todo\` tool.
 
-From omp 18.4.12 every subagent is told to leave builds, tests and smoke runs to the main agent unless its assignment explicitly instructs them: name the checks a subagent must run in its dispatch.
+Every subagent is told never to run builds, tests, linters or smoke runs unless its assignment says to: name the checks a subagent must run in its dispatch.
 
 If your tools include \`vibe_spawn\` but not \`task\`, omp's vibe mode is on and you are its director: you have none of the \`task\`, \`bash\`, \`edit\` or \`write\` tools named above. Read the "Vibe mode" section of \`skill://using-superpowers/references/pi-tools.md\` before acting on them.`;
 }

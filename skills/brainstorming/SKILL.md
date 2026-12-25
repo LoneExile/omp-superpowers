@@ -290,7 +290,7 @@ Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
 
 **Builder check:** dispatch a fresh subagent with
-`builder-check-prompt.md` in this directory. When you tell your human
+`skill://brainstorming/builder-check-prompt.md`. When you tell your human
 partner you're writing it up, say a reviewer will read it first, that you
 may come back once with a few questions, and, for software, that the
 plan comes with it. Don't hand over the document until the check is
@@ -364,5 +364,5 @@ Mockups, layouts, diagrams, and side-by-side designs go in the browser.
 Requirements, scope, tradeoffs, and conceptual choices stay in text. A
 question about a UI topic isn't automatically a visual question.
 
-If they accept, read `visual-companion.md` in this directory before
+If they accept, `read skill://brainstorming/visual-companion.md` before
 starting the server.

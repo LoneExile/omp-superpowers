@@ -22,14 +22,14 @@ Synced to upstream v7.1.0, and fixed for omp 19.8. Everything marked *measured* 
 - **The subagent-driven-development skill reaches the agent whole.** It had grown to 71 KB, and omp delivers only the first and last 20 KB of a result over 50 KB, so 470 of its 1,120 lines never arrived. `SKILL.md` is now under 20,000 bytes and points to twelve files in `references/` at the step that needs each. The rules are the same; a fresh reader compared the two versions rule by rule. executing-plans got the same treatment, and CI fails if any `SKILL.md` passes 20,000 bytes.
 - **Every agent reads its files whole.** The five agents, their prompt templates and both plan skills follow one rule for reading a plan, brief, report or review package to the last line, with omp's Spotlight on or off. Measured: a 106 KB review package, no line missed either way; before, a reviewer's first read could show 73 of 1,854 lines.
 - **The five agents run on the 5-6 models**, at the same thinking levels as before: sonnet-5-6 for the per-task seats, opus-5-6 for escalation and the final review. The 5-5 models stay as each seat's second choice, for an omp that does not know the 5-6 ones.
-- **From upstream v7.1.0:** work never starts on `main` without your say-so, even after "go ahead"; a plan's own closing checks run before the final review; the final message lists every deferred minor as well as every ruling; each task's brief opens with the plan's header, so its global rules reach every implementer.
+- **From upstream v7.1.0:** work never starts on `main` without your say-so, even after "go ahead"; a plan's own closing checks run before the final review; the final message lists every deferred minor as well as every ruling; each task's brief opens with the plan's header, so its global rules reach every implementer; and cleanup looks for saved brainstorm sessions and unfinished plans before it removes a worktree. Two of these carry a fix that upstream does not have yet: a plan titled "Phase 2 …" keeps its header (upstream's own open fix), and the cleanup check works with omp's built-in `find`, which prints nothing, and no error, when the first of two directories is missing.
 - **`requesting-code-review` no longer asks for a review after every task**, which contradicted the review list.
 
 ### Fixed
 
 - **`todo` operations.** The injected mapping named `block` and `unblock`, which omp no longer has.
-- **A plan titled "Phase 2 …" kept no header in its briefs**, so its global rules never reached the implementers. This is upstream's open fix, carried until it ships there.
-- **The check for saved brainstorm sessions came back empty on omp** whenever no plan workspace existed: omp's built-in `find` prints nothing, and no error, when the first of two directories is missing. It now uses one starting directory.
+- **A plan's Review Focus reaches the final reviewer** after subagent-driven-development too, not only after executing-plans.
+- **Skill files are read through `skill://`**, never by their path on disk, where omp can shorten them: the injected mapping now says so for every skill.
 
 ### Worth setting
 
