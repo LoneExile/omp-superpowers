@@ -46,22 +46,9 @@ that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For
 those, stop and ask.
 
-**On omp in vibe mode** (your tools include `vibe_spawn` but not `task`)
-you are the director, and you cannot execute the plan "yourself": you have
-no `bash`, `edit` or `write`. Hand the whole run to ONE `good` worker. It
-executes the plan, including the final review it dispatches to
-`sdd-final-reviewer` through its own `task` tool. Its brief tells it to
-`read skill://executing-plans` and execute `<plan>` in `<worktree>`, and
-gives two rules. First, run every test, build and script the skill calls
-for: the brief must say so explicitly, because an omp 18.4.12 worker skips
-checks unless its assignment explicitly instructs them. Second, when the
-skill says to stop and ask your human partner, end the turn with the
-question. The worker has no `todo`, so the ledger is its record. You keep
-the todo list from its ledger (`<workspace>/progress.md`): each time you
-read it, mark every new `Task <N>: complete` line done before you wait
-again. Take its questions to your human partner and `vibe_send` the
-answers. The worktree and budget limits are in "Vibe mode" in
-`skill://using-superpowers/references/pi-tools.md`.
+**On omp,** `read skill://executing-plans/references/omp.md` before Setup and follow it:
+how to run this skill's scripts, and who runs the plan when your tools include
+`vibe_spawn` but not `task`.
 
 ## When to Use
 
@@ -187,34 +174,27 @@ and the new one resumes from the same ledger.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
-  if that happens, recover from `git log`.
-- **On omp, resolve the scripts directories first.** The relative paths in
-  this skill (`scripts/task-start`, `../subagent-driven-development/scripts/…`)
-  do not resolve from the repo root, so each script runs by its absolute path,
-  and `omp read skill://…` lists the files but gives no filesystem path. Once,
-  before the first script, run
-  `realpath skill://executing-plans/scripts` and
-  `realpath skill://subagent-driven-development/scripts` in the `bash` tool
-  and add the printed paths to the ledger, after the identity line, as
-  `Executing-plans scripts: <dir>` and `SDD scripts: <dir>`. omp's shell
-  resolves `skill://` paths itself (its builtins and in-process coreutils,
-  `realpath` and `ls` among them), but an external program gets the literal
-  URL, and an extension can turn a command into one: RTK rewrites `ls` into
-  `rtk ls`. Use the printed paths everywhere else. Ledger lines are found by
-  their prefix, never by position. This ledger is shared with
-  subagent-driven-development, which writes only `SDD scripts:`: add
-  whichever of the two lines it lacks. Then run each script by its
-  absolute path, `bash <dir>/<name>`, from the working tree you're executing
-  in (the scripts act on its repository, as git does): `task-start` and
-  `task-done` from the executing-plans directory, `sdd-workspace` and
-  `review-package` from the SDD one. The invocation lines in this skill
-  stay as upstream wrote them.
+  if that happens, recover the completed tasks from `git log`. Rulings and
+  deferred minors are not in git: they are lost.
+- On omp, resolve the scripts directories first, as
+  `skill://executing-plans/references/omp.md` says, and run each script by
+  its absolute path.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
 authority the plan argues from, and conflicts inside the plan resolve
 against it. A plan with no reachable spec gets a ledger note saying so —
 rulings made without one are provisional.
+
+Read a handoff file (a plan, brief, report or review package) whole. Start
+with `read <path>:raw:1-99999`. A result that ends with a note in brackets
+is not the end of the file: read on with `read <path>:raw:<N>-99999`, where
+N is the line after the last one shown. With two notes, the smaller line
+number is right; the other skips lines. Do not read the narrower range a
+note suggests: its page ends without a note, as if the file did. A line the
+note calls partial is longer than a page: go on from the line after it, and
+say which line you could not see whole. Only a result without a note ends
+the file. Never act on a partial read.
 
 **REQUIRED SUB-SKILL:** load superpowers:test-driven-development now,
 before Task 1. It governs every step of every task below; a plan whose
@@ -302,110 +282,13 @@ if they pass — appends the completion line to the ledger:
 A failing run records nothing; the task is not complete. When it records,
 mark the todo complete and take the next task.
 
-## Final Review
+## Final Review and Finish
 
-Before the review package, finish the plan's closing sections. The last
-task's brief ends at the first plan-level heading after it (`task-brief`
-names it), so nothing from there on is in any brief. Read those sections
-and run every check they name, comparing each `Expected:` line; fix any
-failure like a failing step before building the package. Plan-authoring
-notes (self-review, execution handoff) are not steps.
-
-Run `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
-by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
-`git merge-base main HEAD`) and review from the file it prints.
-
-**With a subagent tool:** dispatch the reviewer on the most capable
-available model — the whole-branch review is a judgment task — using
-superpowers:requesting-code-review's
-[code-reviewer.md](../requesting-code-review/code-reviewer.md), with the
-package path, the plan and spec paths, the plan's Review Focus section
-verbatim if it has one (the input classes and failure modes the plan's
-tests do not exercise — the reviewer checks each deliberately), and a
-pointer to the ledger's `Ruling:` lines so it can weigh the calls you
-made. Specify the model
-explicitly; an omitted model inherits the session's, which may not be the
-most capable. This is the one fresh context the whole run buys. Do not
-skip it, and do not replace it with your own read of the diff.
-
-**On omp:** the `task` tool has no `model:` field by default — the agent type
-carries the model — so choosing the reviewer's model means choosing its
-agent. Dispatch `sdd-final-reviewer`, the whole-branch reviewer this
-plugin ships, not the bundled `reviewer` or `task` agent. Give it the
-inputs above and say the plan ran inline, with no task reviewed, so it
-checks every change rather than only cross-task seams. Name every task the
-plan marks `**Review:** per-task`, with its class, so it goes deepest
-there. Do not paste
-code-reviewer.md into the dispatch: the agent reads the review rubric from
-it itself, and its own `<output>` governs. Its model is whatever this host
-maps that agent to: opus-5-5 · max by default (`@slow` when that pin has no
-credentials), re-pointed with `task.agentModelOverrides`. Its result has
-findings with severities, a `### Ledger triage` over the `Ruling:` lines you
-passed (a line it marks fix-before-merge is a finding like any other), a
-`### Declined to judge` list, and **Mergeable:**, in that order. The task
-result previews only the first 5,000 characters and those sections come
-last, so read the whole result at `agent://<id>` — the id exactly as the
-result reports it — before you sort any finding.
-
-The reviewer starts in the session's cwd — the `task` tool has no `cwd`
-argument. If the plan runs in a worktree made with `omp worktree add` and
-your human partner has not run `/move <path>`, it would read and run `git`
-in the ORIGINAL checkout. Get `/move` first. If you cannot, put the
-worktree's absolute path in the dispatch and tell the reviewer to use
-absolute paths and the `bash` tool's `cwd` parameter throughout.
-
-**Without a subagent tool:** read code-reviewer.md and perform that review
-yourself against the package, as a separate pass after the last task's
-ledger line. Write `Final review: self-review (no subagent tool)` to the
-ledger, and say so in your final message: a self-review by the author is
-weaker than a fresh reviewer, and your human partner decides whether that
-is enough before merge.
-
-Sort the findings before you act on any of them. The reviewer's severity
-labels are advice; the gate is yours. Its "Declined to judge" list is
-yours too: every line there is a ruling you make and ledger, exactly like
-a plan conflict — `Final: Ruling: <behavior the reviewer set aside> —
-<what a reasonable person using this software gets, and why that stands
-or why it is now a finding> — <cost if wrong>`. Re-grade first, by effect: the
-spec is a vision document, and a finding's grade is what a reasonable
-person using this software gets if it ships, not whether the spec names
-the input that triggers it — a reviewer who set a finding at Minor
-because the spec was silent has graded the spec, not the effect. Then:
-
-- **Critical and Important** enter the fix pass.
-- **Minor** goes to the ledger as `Final: minor (deferred): <one-liner>`
-  and to your final message under "Deferred minors". Minors never enter
-  the fix pass, and never become rulings — a ruling is a decision about a
-  conflict, not a note that you declined a polish suggestion.
-
-Fix the Critical and Important findings yourself — you are the
-implementer here — in ONE pass. Each fix is verified by TDD, not by a
-second reviewer: write the test that reproduces the finding, watch it
-fail, make it pass, then run the whole suite. Record each in the ledger as
-`Final: fixed <finding> — <test name> RED→GREEN, suite <N>/<N>`. A fix
-without a test that failed first is not verified; a suite that is not
-green after the pass means the pass is not over. Do not dispatch a
-re-review: it would re-read a diff whose covering tests already answer
-"addressed" and whose suite run already answers "broke nothing".
-
-A finding you decide not to fix is a ruling — `Final: Ruling: <finding> —
-<why the code stands> — <cost if wrong>` — and reaches your human partner
-in the rulings list. There is no second fix pass.
-
-## Finish
-
-Before you delete anything, collect every ledger line containing
-`Ruling:` into your final message under "Rulings I made", in the order you
-made them, each with what it costs if wrong, and every `minor (deferred)`
-line under "Deferred minors". Both lists are exhaustive. Your final
-message is the only place the decisions you took on your human partner's
-behalf — and the findings you chose not to act on — reach them.
-
-When the final review is clean and its fixes are committed, delete this
-plan's workspace directory — the git history is the record now. Sibling
-directories belong to other plans; leave them alone.
-
-Use superpowers:finishing-a-development-branch.
+When every task is complete, `read skill://executing-plans/references/final-review.md`
+and follow it to the end; the plan is not executed without it. It holds the
+plan's own closing checks, the one whole-branch review by a fresh reviewer,
+the single fix pass, and the final message with every ruling and deferred
+minor.
 
 ## Common Rationalizations
 

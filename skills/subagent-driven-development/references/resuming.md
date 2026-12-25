@@ -7,16 +7,15 @@ else.
 First get onto the branch the ledger's `Setup:` line names (`git switch`, or
 its worktree): every check below compares against that branch's HEAD.
 
-If its first line
-names your plan file, first find wave tasks that merged before the
-ledger caught up: for every wave task whose branch still exists and that
-has no `merged` line, whatever its last line, the merge happened when the
-branch has commits past its BASE (`git rev-list --count <BASE>..<branch>`
-is 1 or more) AND its tip is an ancestor of the plan branch (`git
-merge-base --is-ancestor <branch> HEAD`); ledger `merged` for it. A
-branch with no commits past BASE also passes the ancestor test; it is an
-unstarted or lost task, never a merged one. Then take each task by its
-last ledger line:
+If its first line names your plan file, first find wave tasks that merged
+before the ledger caught up: for every wave task whose branch still exists
+and that has no `merged` line, whatever its last line, the merge happened
+when the branch has commits past its BASE
+(`git rev-list --count <BASE>..<branch>` is 1 or more) AND its tip is an
+ancestor of the plan branch (`git merge-base --is-ancestor <branch> HEAD`);
+ledger `merged` for it. A branch with no commits past BASE also passes the
+ancestor test; it is an unstarted or lost task, never a merged one. Then
+take each task by its last ledger line:
 - `complete`: DONE — do not re-dispatch it; resume at the first task
   without one.
 - Any wave task without a `complete` line: before you act on it, read
