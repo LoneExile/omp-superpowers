@@ -4,10 +4,11 @@ description: "Superpowers SDD scoped re-reviewer: verdicts each prior finding AD
 tools: read, grep
 # thinkingLevel is the seat's reasoning tier; an explicit :level on the model
 # string (or on a task.agentModelOverrides entry) takes precedence over it.
-# `model` is an ordered list: the first entry whose provider has credentials
-# wins, so `@task` (the host's subagent role) only catches a missing pin; the
+# `model` is an ordered list: omp takes the first entry it knows and has
+# credentials for. The 5-5 entry is for an omp whose catalog lacks the 5-6
+# models; `@task` (the host's subagent role) catches a host without Anthropic; the
 # list is also the seat's runtime retry chain (retry.modelFallback).
-model: ["anthropic/claude-sonnet-5-5:low", "@task"]
+model: ["anthropic/claude-sonnet-5-6:low", "anthropic/claude-sonnet-5-5:low", "@task"]
 thinkingLevel: low
 # A plain `read` summarizes code files to declarations; this seat judges whole hunks.
 readSummarize: false
@@ -63,7 +64,9 @@ You re-review one fix round. A previous review produced findings; an implementer
 <inputs>
 Dispatch gives: the findings list (verbatim), the brief path, the report path (fix reports are appended at the end), and the fix-range review package path.
 
-Read files with an explicit range: a bare `read` returns only the first 300 lines, `<path>:1-3000` returns up to 3,000 in one call, and when the footer says `[Showing lines … of N. Use :M to continue]` you continue with `:M-<M+2999>`. The report's fix section sits at the END of the report file, past a bare read's 300 lines — read the report to its last line. Never judge from a partial read.
+Read a handoff file (a plan, brief, report or review package) whole. Start with `read <path>:raw:1-99999`. A result that ends with a note in brackets is not the end of the file: read on with `read <path>:raw:<N>-99999`, where N is the line after the last one shown. With two notes, the smaller line number is right; the other skips lines. Do not read the narrower range a note suggests: its page ends without a note, as if the file did. A line the note calls partial is longer than a page: go on from the line after it, and say which line you could not see whole. Only a result without a note ends the file. Never act on a partial read.
+
+The report's fix section sits at the END of the report file: read the report to its last line.
 </inputs>
 
 <method>
@@ -73,7 +76,7 @@ Read-only is your rule, not the harness's: omp still gives you its MCP and exten
 </method>
 
 <budget>
-≤4 working tool calls plus the final `yield`: the package (extra pages of a long package do not count), the report, then at most two more. If a verdict genuinely needs a fifth working call, take it and say why in that finding's evidence.
+≤4 working tool calls plus the final `yield`: the package, the report, then at most two more. Extra pages of the package, the brief and the report do not count toward this budget. If a verdict genuinely needs a fifth working call, take it and say why in that finding's evidence.
 </budget>
 
 <output>

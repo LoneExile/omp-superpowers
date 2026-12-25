@@ -25,6 +25,17 @@ Use this template when dispatching an implementer subagent.
     rest of the header is background. Your task is the Task section after
     the line of dashes, with its full text from the plan.
 
+    Read a handoff file (a plan, brief, report or review package) whole.
+    Start with `read <path>:raw:1-99999`. A result that ends with a note in
+    brackets is not the end of the file: read on with
+    `read <path>:raw:<N>-99999`, where N is the line after the last one
+    shown. With two notes, the smaller line number is right; the other
+    skips lines. Do not read the narrower range a note suggests: its page
+    ends without a note, as if the file did. A line the note calls partial
+    is longer than a page: go on from the line after it, and say which line
+    you could not see whole. Only a result without a note ends the file.
+    Never act on a partial read.
+
     ## Context
 
     [Scene-setting: where this fits, dependencies, architectural context]

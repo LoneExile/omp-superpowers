@@ -10,6 +10,16 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Read a long subagent result | `read agent://<id>` (structured fields at `agent://<id>/<field>`) |
 | Task tracking ("create a todo", "mark complete") | The built-in `todo` tool |
 
+## Reading files whole
+
+omp cuts long results. `read` pages at 50 KB; a `skill://` read or a command's output over 50 KB arrives as its first and last 20 KB with the middle missing; and with Spotlight on (`spotlight.experiment.enabled`), a read without `:raw` is shortened to the lines omp judges relevant, and a `:raw` read stops at about 12,000 characters. So:
+
+- **Skill files:** `read skill://<skill>/<file>`, never the same file by its path on disk. Measured on 19.8.14 with Spotlight on: `skill://` reads up to 46 KB arrive whole; the same file by path was shortened. This package keeps every skill file under 50 KB.
+- **Handoff files:** Read a handoff file (a plan, brief, report or review package) whole. Start with `read <path>:raw:1-99999`. A result that ends with a note in brackets is not the end of the file: read on with `read <path>:raw:<N>-99999`, where N is the line after the last one shown. With two notes, the smaller line number is right; the other skips lines. Do not read the narrower range a note suggests: its page ends without a note, as if the file did. A line the note calls partial is longer than a page: go on from the line after it, and say which line you could not see whole. Only a result without a note ends the file. Never act on a partial read.
+- **Subagents:** each SDD seat carries that rule. In a dispatch to any other agent, write it out.
+
+The short page that ends without a note was measured on 19.8.14: the footer of an 82 KB package named lines 165-343, and that read returned them with nothing after them, 896 lines before the end.
+
 ## Subagents
 
 omp ships a built-in `task` tool. Use it for every Superpowers subagent workflow — never conclude that subagent capability is missing.
@@ -28,17 +38,19 @@ This fork ships SDD-specific agents (they appear in the `task` roster once the p
 
 | Superpowers role | `agent:` | Shipped default · thinking | Tools |
 | --- | --- | --- | --- |
-| Implementer, fix rounds 1-2 | `sdd-implementer` | claude-sonnet-5-5 · medium | edit/test tools; no subagents |
-| Task reviewer | `sdd-reviewer` | claude-sonnet-5-5 · high | `read`, `grep`, `glob` — no bash, edit, or file-writing tool |
-| Scoped re-review | `sdd-rereviewer` | claude-sonnet-5-5 · low | `read`/`grep`; ≤4 working calls plus the final `yield` |
-| Fix round 3 / ruled strongest-tier task | `sdd-escalation-implementer` | claude-opus-5-5 · max | same tools as the implementer |
-| Final whole-branch review (subagent-driven-development or executing-plans) | `sdd-final-reviewer` | claude-opus-5-5 · max | read-only + focused bash |
+| Implementer, fix rounds 1-2 | `sdd-implementer` | claude-sonnet-5-6 · medium | edit/test tools; no subagents |
+| Task reviewer | `sdd-reviewer` | claude-sonnet-5-6 · high | `read`, `grep`, `glob` — no bash, edit, or file-writing tool |
+| Scoped re-review | `sdd-rereviewer` | claude-sonnet-5-6 · low | `read`/`grep`; ≤4 working calls plus the final `yield` |
+| Fix round 3 / ruled strongest-tier task | `sdd-escalation-implementer` | claude-opus-5-6 · max | same tools as the implementer |
+| Final whole-branch review (subagent-driven-development or executing-plans) | `sdd-final-reviewer` | claude-opus-5-6 · max | read-only + focused bash |
 
-Shipped defaults are Anthropic; the tiers are a thinking ladder (low / medium / high / max). Re-point any seat per host with `task.agentModelOverrides` in `~/.omp/agent/config.yml` (or `/agents`) — it beats the agent file's `model:`, applies on the next dispatch, and a bare model keeps the agent's `thinkingLevel:` while an explicit `:level` replaces it. Turn on `task.showResolvedModelBadge` (default off) to see the model each subagent actually ran.
+Shipped defaults are Anthropic; the tiers are a thinking ladder (low / medium / high / max). Each agent's `model:` list then names the 5-5 model at the same level, for an omp whose catalog lacks the 5-6 models, and last a role alias (`@task` or `@slow`), for a host without Anthropic. Re-point any seat per host with `task.agentModelOverrides` in `~/.omp/agent/config.yml` (or `/agents`) — it beats the agent file's `model:`, applies on the next dispatch, and a bare model keeps the agent's `thinkingLevel:` while an explicit `:level` replaces it. Turn on `task.showResolvedModelBadge` (default off) to see the model each subagent actually ran.
 
 The two reviewer seats set `structured: true` in their agent files. With `task.structured` at its default, `off`, omp ignores an agent's `output:` schema and gives it no `yield` tool unless the agent sets that, so without it their results arrive as prose instead of the fields the fix loop reads.
 
 Never use the bundled `task` agent for an SDD seat: it lacks the seat's tools, output contract and no-subagent rule, and runs whatever `modelRoles.task` names (else the session model). If `task.enableEffort` is on, `effort: "hi"` on a dispatch raises that one subagent's thinking without changing its model — the only accepted values are `"lo"`, `"med"`, `"hi"`. `"hi"` maps to the model's top supported level, capped by `task.maxEffort`.
+
+**The controller's own level caps every seat.** omp never lets a subagent think harder than the session that spawned it: `task.capEffortAtParent` (default `true`) lowers the agent's level, a level on an override and `effort: "hi"` alike. Measured on 19.8.14: `sdd-reviewer`, shipped at `high`, ran at `low` under a `low` controller. `omp config set task.capEffortAtParent false` (from omp 19.8.7) lets each seat run at its own level. It is a host setting and applies to every subagent, so it is your human partner's to change, not yours. With the cap on, run the controller at `high` or above, or expect weaker reviews.
 
 ### Tool boundary
 
@@ -46,9 +58,9 @@ An agent's `tools:` list limits built-in tools only. Extension tools and MCP too
 
 ### Checks
 
-From omp 18.4.12, every subagent's system prompt carries a hand-off rule ahead of the agent body (read in 18.4.12's `src/prompts/system/system-prompt.md`). It says the main agent verifies once after all subagents land, and: "NEVER verify your changes (builds, tests, linters, formatters, smoke runs) unless your assignment explicitly instructs it." It also tells the subagent to yield when its changes are complete and to name the checks the main agent should run. omp 18.4.10 allowed scoped proof instead: a single test file, a targeted repro, a smoke run.
+Every subagent's system prompt carries a hand-off rule ahead of the agent body (from omp 18.4.12; wording as of 19.8.14's `src/prompts/system/system-prompt.md`): "NEVER run builds, tests, linters, formatters or smoke runs unless your assignment says to; the main agent verifies once all subagents land." It also tells the subagent to yield when done, naming the checks to run.
 
-The rule is prompt text, not a tool block. It applies to every subagent at task depth > 0: plugin agents and vibe workers alike. An explicit instruction in the dispatch wins. Measured on 18.4.12 with haiku-4-5:low, a weak proxy for the real seats:
+The rule is prompt text, not a tool block. It applies to every subagent at task depth > 0: plugin agents and vibe workers alike. An instruction in the dispatch wins. Measured on 18.4.12, under that version's stricter wording, with haiku-4-5:low, a weak proxy for the real seats:
 
 - an `sdd-implementer` given the implementer template ran `npm test` before and after its fix, and reported RED/GREEN;
 - a vibe `good` worker told "fix sum.js so sum(2, 3) returns 5, then commit" ran no test;
@@ -58,7 +70,7 @@ So every dispatch that needs a check names the command and when to run it. SDD's
 
 ## Task lists
 
-omp ships a built-in `todo` tool (`init`, `start`, `done`, `rm`, `drop`, `block`, `unblock`, `append`, `view`). Use it for all task tracking. Do not use Superpowers plan files, Markdown checklists, or a repo-local `TODO.md` for this. Older Superpowers docs may refer to `TodoWrite`; treat that as the `todo` tool.
+omp ships a built-in `todo` tool (`init`, `start`, `done`, `rm`, `drop`, `append`, `view`). Use it for all task tracking. Do not use Superpowers plan files, Markdown checklists, or a repo-local `TODO.md` for this. Older Superpowers docs may refer to `TodoWrite`; treat that as the `todo` tool.
 
 ## Vibe mode
 

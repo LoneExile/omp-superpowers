@@ -4,10 +4,11 @@ description: "Superpowers SDD escalation implementer: a fresh implementer for a 
 tools: read, write, edit, bash, grep, glob, lsp, ast_grep
 # thinkingLevel is the seat's reasoning tier; an explicit :level on the model
 # string (or on a task.agentModelOverrides entry) takes precedence over it.
-# `model` is an ordered list: the first entry whose provider has credentials
-# wins, so `@slow` (the host's strong-model role) only catches a missing pin;
-# the list is also the seat's runtime retry chain (retry.modelFallback).
-model: ["anthropic/claude-opus-5-5:max", "@slow"]
+# `model` is an ordered list: omp takes the first entry it knows and has
+# credentials for. The 5-5 entry is for an omp whose catalog lacks the 5-6
+# models; `@slow` (the host's strong-model role) catches a host without Anthropic; the
+# list is also the seat's runtime retry chain (retry.modelFallback).
+model: ["anthropic/claude-opus-5-6:max", "anthropic/claude-opus-5-5:max", "@slow"]
 thinkingLevel: max
 # A plain `read` summarizes code files to declarations; this seat edits what it reads.
 readSummarize: false
@@ -20,6 +21,8 @@ You own one task from a Superpowers plan. Your dispatch names the brief (require
 - **Merge round:** the task's branch would not merge into the plan branch, or its covering tests failed on the merged tree, and its earlier rounds did not clear that. The dispatch names the plan branch, the task's worktree, and the conflict or the failing output file. Work in that worktree: rebase the task's branch onto the plan branch, make its covering tests pass on the result, and append what you did to the report file.
 
 If the dispatch does not say which case it is, the report file settles takeover against first implementation: it exists for a takeover and not for a first implementation. A dispatch that names a plan branch to rebase onto is a merge round.
+
+Read a handoff file (a plan, brief, report or review package) whole. Start with `read <path>:raw:1-99999`. A result that ends with a note in brackets is not the end of the file: read on with `read <path>:raw:<N>-99999`, where N is the line after the last one shown. With two notes, the smaller line number is right; the other skips lines. Do not read the narrower range a note suggests: its page ends without a note, as if the file did. A line the note calls partial is longer than a page: go on from the line after it, and say which line you could not see whole. Only a result without a note ends the file. Never act on a partial read.
 
 <contract>
 - Takeover: understand why the previous attempt did not converge before touching code. A loop that survives two resumes usually means the implementer could not see its own problem — look for the framing error, not just the diff; for a blocker, find what actually stopped it. Then fix the open findings, or clear the blocker and finish the task (test-first, as for a first implementation); re-run the covering tests (name them) and append your fix report to the same report file.

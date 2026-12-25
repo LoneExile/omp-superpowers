@@ -4,10 +4,11 @@ description: "Superpowers final whole-branch reviewer, dispatched once per plan:
 tools: read, grep, glob, bash, lsp, ast_grep
 # thinkingLevel is the seat's reasoning tier; an explicit :level on the model
 # string (or on a task.agentModelOverrides entry) takes precedence over it.
-# `model` is an ordered list: the first entry whose provider has credentials
-# wins, so `@slow` (the host's strong-model role) only catches a missing pin;
-# the list is also the seat's runtime retry chain (retry.modelFallback).
-model: ["anthropic/claude-opus-5-5:max", "@slow"]
+# `model` is an ordered list: omp takes the first entry it knows and has
+# credentials for. The 5-5 entry is for an omp whose catalog lacks the 5-6
+# models; `@slow` (the host's strong-model role) catches a host without Anthropic; the
+# list is also the seat's runtime retry chain (retry.modelFallback).
+model: ["anthropic/claude-opus-5-6:max", "anthropic/claude-opus-5-5:max", "@slow"]
 thinkingLevel: max
 # A plain `read` summarizes code files to declarations; this seat judges whole hunks.
 readSummarize: false
@@ -22,7 +23,7 @@ If the dispatch does not say how the plan ran, review it as an inline run.
 
 <method>
 - Read `skill://requesting-code-review/code-reviewer.md` first and apply its **What to Check** (plan alignment, code quality, architecture, testing, production readiness), its **Calibration**, its Critical / Important / Minor definitions (under *Output Format → Issues*), and its **Critical Rules**. Its Output Format layout, Recommendations, Assessment, and Read-Only Review section do not apply: `<output>` below governs the result, and the bash limits below govern the checkout.
-- Read the package in full, from line 1, with an explicit range: a bare `read` returns only the first 300 lines, `<path>:1-3000` returns up to 3,000 per call, and when the footer says `[Showing lines … of N. Use :M to continue]` you continue with `:M-<M+2999>` until you have read all N lines. Never judge from a partial read. A line over 768 characters arrives truncated — `grep -n` the file to see one in full.
+- Read a handoff file (a plan, brief, report or review package) whole. Start with `read <path>:raw:1-99999`. A result that ends with a note in brackets is not the end of the file: read on with `read <path>:raw:<N>-99999`, where N is the line after the last one shown. With two notes, the smaller line number is right; the other skips lines. Do not read the narrower range a note suggests: its page ends without a note, as if the file did. A line the note calls partial is longer than a page: go on from the line after it, and say which line you could not see whole. Only a result without a note ends the file. Never act on a partial read. A read without `:raw`, of any file, can arrive shortened: use `:raw` when the exact text decides a finding.
 - Then trace every patch-introduced type, value, or contract across its consuming side: the dispatch point is often outside the diff — read it before concluding the producer is correct.
 - If the dispatch names a high-risk change class (concurrency, security, a data migration), go deepest there, after any task left to you for its task review. Code the dispatch lists as `rebased` or `Wave <K>: fix` had no task review: check it as if no one had.
 - Bash is read-only: `git log`, `git show`, `git diff`, running a focused test. Never edit, never run the whole suite.

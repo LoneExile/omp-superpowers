@@ -23,7 +23,18 @@ that the fix itself broke nothing.
 
     ## The Task
 
-    Read the task brief (explicit range: `[BRIEF_FILE]:1-3000`): [BRIEF_FILE]
+    Read a handoff file (a plan, brief, report or review package) whole.
+    Start with `read <path>:raw:1-99999`. A result that ends with a note in
+    brackets is not the end of the file: read on with
+    `read <path>:raw:<N>-99999`, where N is the line after the last one
+    shown. With two notes, the smaller line number is right; the other
+    skips lines. Do not read the narrower range a note suggests: its page
+    ends without a note, as if the file did. A line the note calls partial
+    is longer than a page: go on from the line after it, and say which line
+    you could not see whole. Only a result without a note ends the file.
+    Never act on a partial read.
+
+    Read the task brief: [BRIEF_FILE]
 
     ## The Findings Under Verification
 
@@ -32,20 +43,17 @@ that the fix itself broke nothing.
     ## The Fix
 
     Read the implementer's report to its last line — the fix reports are
-    appended at the end, past a bare read's 300 lines (explicit range:
-    `[REPORT_FILE]:1-3000`): [REPORT_FILE]
+    appended at the end: [REPORT_FILE]
 
     **Fix base:** [FIX_BASE_SHA] (the head the previous review saw)
     **Head:** [HEAD_SHA]
     **Diff file:** [DIFF_FILE]
     [CHECKOUT_LINE]
 
-    Read the diff file in full, with an explicit range: `[DIFF_FILE]:1-3000`
-    (a bare read returns only the first 300 lines; while the footer says
-    `[Showing lines … of N. Use :M to continue]`, continue with the next
-    range). It contains the fix commits, a stat summary, and the fix diff
-    with surrounding context. You have no bash tool; if the diff file is
-    missing, report that as a gap and stop.
+    Read the diff file in full, by the rule above. It contains the fix
+    commits, a stat summary, and the fix diff with surrounding context. You
+    have no bash tool; if the diff file is missing, report that as a gap
+    and stop.
 
     Your review is read-only on this checkout. Do not mutate the working
     tree, the index, HEAD, or branch state in any way, and never invoke an

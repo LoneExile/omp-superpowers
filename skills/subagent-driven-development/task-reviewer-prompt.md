@@ -24,14 +24,25 @@ more, nothing less) and is well-built (clean, tested, maintainable)
 
     ## What Was Requested
 
-    Read the task brief (explicit range: `[BRIEF_FILE]:1-3000`): [BRIEF_FILE]
+    Read a handoff file (a plan, brief, report or review package) whole.
+    Start with `read <path>:raw:1-99999`. A result that ends with a note in
+    brackets is not the end of the file: read on with
+    `read <path>:raw:<N>-99999`, where N is the line after the last one
+    shown. With two notes, the smaller line number is right; the other
+    skips lines. Do not read the narrower range a note suggests: its page
+    ends without a note, as if the file did. A line the note calls partial
+    is longer than a page: go on from the line after it, and say which line
+    you could not see whole. Only a result without a note ends the file.
+    Never act on a partial read.
+
+    Read the task brief: [BRIEF_FILE]
 
     Global constraints from the spec/design that bind this task:
     [GLOBAL_CONSTRAINTS]
 
     ## What the Implementer Claims They Built
 
-    Read the implementer's report (explicit range: `[REPORT_FILE]:1-3000`): [REPORT_FILE]
+    Read the implementer's report: [REPORT_FILE]
 
     ## Diff Under Review
 
@@ -40,16 +51,13 @@ more, nothing less) and is well-built (clean, tested, maintainable)
     **Diff file:** [DIFF_FILE]
     [CHECKOUT_LINE]
 
-    Read the diff file in full, with an explicit range: `[DIFF_FILE]:1-3000`
-    (a bare read returns only the first 300 lines; while the footer says
-    `[Showing lines … of N. Use :M to continue]`, continue with the next
-    range). It contains the commit list, a stat summary, and the full diff
-    with surrounding context, and it is your view of the change. The diff's
-    context lines ARE the changed files: do not Read a changed file
-    separately unless a hunk you must judge is cut off mid-function — and
-    say so in your report. You have no bash tool; if the diff file is
-    missing, report that as a gap and stop — do not reconstruct the diff
-    from files.
+    Read the diff file in full, by the rule above. It contains the commit
+    list, a stat summary, and the full diff with surrounding context, and
+    it is your view of the change. The diff's context lines ARE the changed
+    files: do not Read a changed file separately unless a hunk you must
+    judge is cut off mid-function — and say so in your report. You have no
+    bash tool; if the diff file is missing, report that as a gap and stop —
+    do not reconstruct the diff from files.
     Do not crawl the broader codebase. Inspect code outside the diff only
     to evaluate a concrete risk you can name — one focused check per named
     risk, and name both the risk and what you checked in your report.

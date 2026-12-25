@@ -318,3 +318,65 @@ test('context before session_start still emits a stable finite numeric timestamp
     'pre-session_start timestamp must stay stable across context calls',
   );
 });
+
+const seatTables = ['skills/using-superpowers/references/pi-tools.md', 'README.md', 'skills/subagent-driven-development/SKILL.md'];
+
+test('shipped seat models agree across the agent files, pi-tools.md, README.md and the SDD skill', async () => {
+  const agentsDir = resolve(repoRoot, 'agents');
+  const seats = [];
+  for (const file of (await readdir(agentsDir)).filter((f) => f.endsWith('.md'))) {
+    const text = await readFile(resolve(agentsDir, file), 'utf8');
+    const name = text.match(/^name:\s*(\S+)$/m)?.[1];
+    // "anthropic/claude-sonnet-5-6:high" -> "sonnet-5-6"
+    const model = text.match(/^model:\s*\["anthropic\/claude-([^":]+)/m)?.[1];
+    const level = text.match(/^thinkingLevel:\s*(\S+)$/m)?.[1];
+    assert.ok(name && model && level, `${file} pins a model and a level`);
+    seats.push({ name, model, level });
+  }
+  assert.equal(seats.length, 5);
+
+  for (const path of seatTables) {
+    const rows = (await readFile(resolve(repoRoot, path), 'utf8')).split('\n').filter((line) => line.startsWith('|'));
+    for (const { name, model, level } of seats) {
+      const row = rows.find((line) => line.includes(`\`${name}\``) && line.includes(' · '));
+      assert.ok(row, `${path} has a seat row for ${name}`);
+      assert.ok(row.replaceAll('*', '').includes(`${model} · ${level}`), `${path}: ${name} is not ${model} · ${level}`);
+    }
+  }
+});
+
+// omp cuts long reads. Every seat and template that is handed a file carries
+// the same rule for reading it whole, word for word.
+const readRule =
+  'Read a handoff file (a plan, brief, report or review package) whole. ' +
+  'Start with `read <path>:raw:1-99999`. ' +
+  'A result that ends with a note in brackets is not the end of the file: read on with `read <path>:raw:<N>-99999`, where N is the line after the last one shown. ' +
+  'With two notes, the smaller line number is right; the other skips lines. ' +
+  'Do not read the narrower range a note suggests: its page ends without a note, as if the file did. ' +
+  'A line the note calls partial is longer than a page: go on from the line after it, and say which line you could not see whole. ' +
+  'Only a result without a note ends the file. ' +
+  'Never act on a partial read.';
+
+test('every agent and template that reads handoff files carries the read rule', async () => {
+  const files = (await readdir(resolve(repoRoot, 'agents'))).filter((f) => f.endsWith('.md')).map((f) => `agents/${f}`);
+  for (const name of ['implementer', 'task-reviewer', 're-review']) {
+    files.push(`skills/subagent-driven-development/${name}-prompt.md`);
+  }
+  assert.equal(files.length, 8);
+  for (const file of files) {
+    const text = (await readFile(resolve(repoRoot, file), 'utf8')).replace(/\s+/g, ' ');
+    assert.ok(text.includes(readRule), `${file} is missing the read rule`);
+    assert.doesNotMatch(text, /returns up to 3,000|:1-3000/, `${file} still has the old read rule`);
+  }
+});
+
+test("the todo operations match omp's", async () => {
+  const { handlers } = await loadExtension();
+  const context = firstHandler(handlers, 'context');
+  const messages = [{ role: 'user', content: [{ type: 'text', text: 'hi' }], timestamp: 1 }];
+  const bootstrap = textOf((await context({ type: 'context', messages }, {})).messages[0]);
+  for (const text of [bootstrap, await readFile(piToolsPath, 'utf8')]) {
+    assert.match(text, /`init`, `start`, `done`, `rm`, `drop`, `append`, `view`/);
+    assert.doesNotMatch(text, /`(un)?block`/);
+  }
+});
