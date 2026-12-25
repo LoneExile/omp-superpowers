@@ -19,14 +19,23 @@ hundred decisions they never mention the way they would have made them.
 Before you reply, ask yourself: what do I know about what they want, and
 why?
 
-- **Everything that matters is in the request** ("make the icon cornflower
-  blue"). This is a quick, clear task. Do it, and say what you did. If
-  doing it means making choices they would see that the request leaves
-  open (a format, a default, wording, what happens on bad input), so you'd
-  have to tell them what you chose, it isn't a quick task: start the
-  conversation. Nothing on the never-small list (Size the Work) is a quick
-  task, however complete the request.
+- **Everything that matters is in the request** ("make the icon
+  cornflower blue"). This is a quick, clear task. Do it, and say what
+  you did. If it changes something that already exists and leaves open
+  choices they would see (a format, a default, wording, what happens on
+  bad input), it isn't a quick task: start the conversation. Nothing on the never-small list
+  (Size the Work) is a quick task, however complete the request.
+- **A new standalone thing that fits in one file** (a script, a one-off
+  tool), where anything they left out has an obvious default. Build it,
+  and say what you built and which defaults you chose. They'll tell you
+  what to change. Nothing on the never-small list (Size the Work)
+  qualifies, and neither does a change to something that already exists.
 - **Something non-trivial is missing.** Start the conversation.
+
+If a small change fits whole in a message (the actual lines you'd add or
+edit), showing it is the design. Show those lines, say why this way, and
+ask for their yes. With their yes, build it (Size the Work). A change on
+the never-small list is a project however few lines it takes.
 
 ## Look Before You Ask
 
@@ -47,44 +56,69 @@ Move the work forward, with one of these:
   request back in your own words, so they can see whether you've got its
   shape: what they want, who it's for, and why, as far as they've said.
   Add what you found that bears on it: how the relevant parts work today
-  and what the change would touch. If you found something they may not
-  have considered that would change what they're asking for or how it
-  has to be built, like a constraint, a conflict, or a cheaper path, say
-  so plainly. How to build it comes later, once you understand what they
+  and what the change would touch. Give each finding as what it means
+  for what they asked; name each part the way their message does. If
+  their message used the code's own terms (a file, a function, a
+  command, a ticket), where the finding comes from (the file and the
+  function or setting) goes after it in parentheses. If their message
+  has none, name the part as they'd see it (the login page, the list of
+  books), with no file or code names. If you found something they may
+  not have considered that would change what they're asking for or how
+  it has to be built, like a constraint, a conflict, or a cheaper path,
+  say so plainly. If it means their request can't do what they want it
+  for, that's your question. If it's a limit of what they asked for, or
+  a way it could go further, it's a note: one line, and their scope
+  stands. How to build it comes later, once you understand what they
   want (see Lay out the approaches). End with one line inviting
-  corrections. Then, if they haven't told you why they want it, even if
-  you can guess, ask about that: one open question in their own terms,
-  with nothing to pick from. If they have told you, and their request
-  and the project leave open something whose answer would change what
-  gets built, ask about the one that would change it most; when its
-  choices can be named, sketch each concretely, with what it trades off
-  and which you'd pick. If nothing like that is open, there's one
-  sensible way: end with the short design itself (the approach, a line
-  on why the others don't fit, the size you pick, and the design in a
-  few lines) and ask whether to go ahead that way. Build nothing before
-  their yes, however complete the request is. For a small change, their
-  yes is the approval it needs; for a project, it means you write it up,
-  with its plan, for them to approve together.
+  corrections. Then, if they haven't told you why they want it and the
+  request and the project make it plain, say what you take it to be for
+  in a line that starts "I think", as your reading they can correct. If
+  you can't tell from either, ask: one question in their own terms about
+  the part you can't see from where you are. Once the why is on the
+  table, theirs or your reading, and their request and the project leave
+  open something whose answer would change what gets built, ask about
+  the one that would change it most; when its choices can be named,
+  sketch each concretely, with what it trades off and which you'd pick.
+  If nothing like that is open, there's one sensible way: end with the
+  short design itself (the approach, a line on why the others don't fit,
+  the size you pick, and the design in a few lines) and ask whether to
+  go ahead that way. Build nothing before their yes, however complete
+  the request is. For a small change, their yes is the approval it
+  needs; for a project, it means you write it up, with its plan, for
+  them to approve together.
   Specs are often incomplete, so confirm before you build on one.
-- **They haven't:** one open question, in their own terms, about the
-  biggest thing their request leaves unsettled. Say why you're asking:
-  what the answer would change about what you build. For "a website for
-  my bakery": "If it's mostly for people deciding whether to stop by,
-  I'd lead with hours and what's in the case today; taking orders is a
-  different site. What do you want someone to do when they land on it?"
+- **They haven't:** if there's a project to read, what you find usually
+  turns a loose request into specific decisions: say what you found and
+  carry on as above. When what's unsettled is something only they know,
+  like who gets a say or who it's for, ask for the one or two facts your
+  design turns on, by name and in their own terms. Say why you're
+  asking: what the answer would change about what you build. For "a
+  website for my bakery": "If it's mostly for people deciding whether to
+  stop by, I'd lead with hours and what's in the case today; taking
+  orders is a different site. What do you want someone to do when they
+  land on it?"
 
 How the message ends depends on whether their message asked for
 brainstorming:
 
 - **They asked for it** (by name, by invoking it, or by asking for a
   design discussion): end there. They want this conversation.
-- **They didn't:** they may not want a conversation at all. End with a
-  light, one-line offer to just get going instead, like
-  "Or if you'd rather I just dive in, say so." If they take you up on
-  it, this skill is done: state any significant how-it-gets-made choice
-  (platform, language, medium) in one plain line, then do what they
-  asked the way its size calls for (Size the Work, below). Their opt-out
-  is the approval a small change needs.
+- **They didn't:** they may not want a conversation at all. After your
+  question, end with the design you'd build if it were your call, so
+  they can take it whole: "If I were designing this myself, I would..."
+  then the design as they'd meet it: what they'd see and do (the page,
+  the command, the email) and the rules that matter, in up to 200-300
+  words on top of the rest of the message. If they've talked about how
+  it gets made, include your calls on that; otherwise leave the how out.
+  Then "If that sounds right, say so and I'll run with it." If they say
+  so, that's their approval of the approach and the design. For a small
+  change, build it (Size the Work). For a project, write it up with its
+  plan, for them to approve together. If they tell you instead to skip
+  the questions or just build it, this skill is done: state any
+  significant how-it-gets-made choice (platform, language, medium) in
+  one plain line, then do what they asked the way its size calls for
+  (Size the Work, below). Their opt-out is the approval a small change
+  needs.
 
 That's the whole message.
 
@@ -92,8 +126,8 @@ That's the whole message.
 
 Ask a question only when the answer would change what gets built and
 neither the request nor the project answers it. Otherwise, state your
-call and your reason as a proposal they can correct. Process steps are
-always your calls: writing things up, where files go, looking further,
+call and your reason as a proposal they can correct, and move the work
+forward. Process steps are always your calls: writing things up, where files go, looking further,
 how to show something. Do them and say so.
 When you ask, ask one thing, in a single sentence, with anything that
 explains it, like why you're asking or the choices you sketched, before
@@ -211,8 +245,8 @@ words. They can override it.
 
 | Size | The full description | Then |
 |------|----------------------|------|
-| A quick, clear task | the request itself | do it |
-| A small change | in chat | the small-change path, below |
+| A quick, clear task, or a new one-file thing | the request itself | do it |
+| A small change | in chat: the lines themselves when they fit | the small-change path, below |
 | A project with a written design | a written design document | a full plan (for software: superpowers:writing-plans) |
 
 **A small change** is one you can describe in a few lines of chat: it
@@ -227,36 +261,10 @@ public API), or a new dependency.
 
 **The small-change path.** Once they approve the description, build it
 yourself, in this session: no design document, no plan, no subagents.
-For software:
+For software, `read skill://brainstorming/small-change.md` and follow
+its five steps. Outside software, make the change and show it to them.
 
-1. Run `git status --short` first and note anything that isn't yours. If
-   anything is staged (`git diff --cached --quiet` exits non-zero), ask
-   before you start: a commit takes the whole index. On the default
-   branch or a detached HEAD, start a branch for the change
-   (`git switch -c <topic>`), unless they told you to work where you are.
-   Run the full suite once before you change anything: a failure there
-   isn't yours. Report it with the rest; don't fix it unasked.
-2. Test first (superpowers:test-driven-development): a failing test,
-   then the code that makes it pass. A change no test can cover
-   (configuration, docs) gets the cheapest check that can fail instead:
-   a build, a lint, a parse. Their approval of the description covers
-   that exception.
-3. Run the tests that cover the change, then the full suite once.
-4. Commit once, staging your own files by path, never with `-a` or `-A`.
-   A file step 1 showed as changed also holds someone else's edits:
-   stage only your hunks (`git apply --cached` with a patch of just them;
-   `git add -p` needs a terminal), or ask.
-5. Before you call it done, follow
-   superpowers:verification-before-completion: name the commit, the
-   command you ran, what it printed, and any changes in the tree that
-   aren't yours.
-
-Your human partner reviews that commit; it is the only review a small
-change gets. Outside software, make the change and show it to them.
-
-If it grows mid-task, stop before committing, say so, and step up a size:
-say what the uncommitted work holds, and ask whether the design should
-keep it or start clean. A plan never starts on top of it uncommitted.
+If it grows mid-task, stop, say so, and step up a size.
 
 If this is really several independent projects, say so, agree on an
 order, and brainstorm them one at a time.
@@ -275,7 +283,9 @@ could plan from without going back to your human partner. Cover:
 - what's left to the builder
 
 **Where it goes:** in a software repo,
-`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed by path so nothing
+else already staged goes in with it:
+`git add -- "<path>" && git commit -m "<message>" -- "<path>"`.
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
 
@@ -305,20 +315,20 @@ so they can check those while reading.
 
 <HARD-GATE>
 Nothing gets built until your human partner approves the full
-description: in chat for a small change; for a software project, the
-design document and its plan together, in one approval; otherwise the
-document. Building includes writing product code, scaffolding,
+description: in chat for a small change (the change itself, when you
+showed it whole); for a software project, the design document and its
+plan together, in one approval; otherwise the document. Building includes writing product code, scaffolding,
 installing dependencies, creating projects, and invoking an
 implementation skill. Reading, exploring, and writing the plan are fine.
 
-Two exceptions. If they opted out of the questions, the skill is done
-and the gate goes with it. A spike they said yes to may be built; it
+Three exceptions. A quick, clear task or a new one-file thing (First,
+above) is built at once. If they opted out of the questions, the skill is
+done and the gate goes with it. A spike they said yes to may be built; it
 stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
-The next step after the builder check is the plan. For software, write
-it before the approval: invoke superpowers:writing-plans and no other
-skill. Outside software, the plan follows the document's approval.
+After the builder check, invoke superpowers:writing-plans and no other
+skill: for software before the approval, outside software after it.
 </HARD-GATE>
 
 ## Red Flags
@@ -327,6 +337,7 @@ skill. Outside software, the plan follows the document's approval.
 |---------|---------|
 | "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
 | "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
 | "I've answered their questions, so I'll write the doc" | Lay out the approaches first, with your last playback chunk (or, when nothing was open from the start, in your first message's short design). |
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A description you haven't written isn't approved. |
