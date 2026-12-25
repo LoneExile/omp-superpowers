@@ -272,16 +272,20 @@ the folder never got. Run all three checks before you ask or remove:
 - Commits, after Option 1: the checkout's HEAD
   (`git -C "$WORKTREE_PATH" rev-parse HEAD`) is in the folder's base branch
   (`git merge-base --is-ancestor <that sha> <base-branch>`).
-- Other branches and stashes: this prints nothing. It lists the checkout's
-  and asks the *folder* (`<folder>`, its path) for each one, so it names
-  what only the checkout has. Asking the checkout about itself always looks
-  clean:
+- Other branches, tags and stashes: this prints one line, `<checkout>`, and
+  nothing else. `<folder>` is the folder's path.
 
 ```bash
+git -C "$WORKTREE_PATH" config --get ovnfs.checkout
+git -C "<folder>" config --get ovnfs.checkout
 { git -C "$WORKTREE_PATH" for-each-ref --format='%(objectname) %(refname:short)' refs/heads refs/tags
   git -C "$WORKTREE_PATH" stash list --format='%H %gd: %gs'; } |
   while read -r sha name; do git -C "<folder>" cat-file -e "$sha" 2>/dev/null || echo "$name"; done
 ```
+
+No line, or `<checkout>` twice: a path is empty or wrong, so none of the
+three checks counts. Fix it and rerun them. Any other line names work whose
+commits only the checkout has.
 
 If a check lists files, stop. Leave the checkout as it is and ask Step 6's
 question, where `<path>` is the checkout, "worktree" means the checkout and
@@ -290,10 +294,17 @@ question, where `<path>` is the checkout, "worktree" means the checkout and
 checkout, then repeat Option 1 from `ovnfs apply`, so the folder has the
 commit. On (b), never overwrite a file the folder already has: ask.
 
-If the commits check fails, or the last check names a branch or a stash,
-stop too: they exist only in the checkout. List them, ask what to do with
-them (together with any files), and don't suggest `ovnfs rm`. No answer
-means the checkout stays.
+If the commits check fails, or the last check names a branch, tag or stash,
+stop too: that work exists only in the checkout. List it, ask what to do
+with it (together with any files), and don't suggest `ovnfs rm`. No answer
+means the checkout stays. Then do what they chose, and rerun the checks:
+
+- Bring a branch over, in the folder: `git fetch "$WORKTREE_PATH" <name>:<name>`.
+- Bring a stash over, oldest first, with `<sha>` from
+  `git -C "$WORKTREE_PATH" stash list --format='%H %gs'`, in the folder:
+  `git fetch "$WORKTREE_PATH" <sha>`, then `git stash store -m "<message>" <sha>`.
+- Delete, only what they named: `git branch -D` or `git stash drop` in the
+  checkout.
 
 Once every check passes, remove the checkout with `ovnfs rm <checkout>`, run
 from the folder, only if this session opened it with `ovnfs new` and the
