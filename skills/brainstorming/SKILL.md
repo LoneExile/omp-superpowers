@@ -249,15 +249,17 @@ words. They can override it.
 | A small change | in chat: the lines themselves when they fit | the small-change path, below |
 | A project with a written design | a written design document | a full plan (for software: superpowers:writing-plans) |
 
-**A small change** is one you can describe in a few lines of chat: it
-stays inside one area of the work, adds nothing that other parts will
-build on, and one revert undoes it. Adding a behavior can be small (a new
-`--quiet` flag). These are never small; size them as projects: security,
-authentication, concurrency, money, data migrations, anything one revert
-cannot undo, and in software a new config file or stored format, a change
-to existing behavior (a default, an exit code, error handling, what
-happens with no input), a new interface other code builds on (plugins, a
-public API), or a new dependency.
+**A small change** is one you can describe in a few lines of chat: it stays
+inside one area of the work, adds nothing that other parts will build on,
+and one revert undoes it. Adding a behavior can be small (a new `--quiet`
+flag). These are never small, however few lines; size them as projects:
+security, authentication, concurrency, payments or billing, data migrations,
+anything one revert cannot undo, and in software a new config file or stored
+format, a change to existing behavior (a default, an exit code, error
+handling, what happens with no input), a new interface other code builds on
+(plugins, a public API), or a new dependency. Fixing what they report as
+broken is none of these: superpowers:systematic-debugging takes it, through
+to the fix.
 
 **The small-change path.** Once they approve the description, build it
 yourself, in this session: no design document, no plan, no subagents.
@@ -283,8 +285,8 @@ could plan from without going back to your human partner. Cover:
 - what's left to the builder
 
 **Where it goes:** in a software repo,
-`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed by path so nothing
-else already staged goes in with it:
+`docs/specs/YYYY-MM-DD-<topic>-design.md`, committed by path (again after
+each change) so nothing else already staged goes in with it:
 `git add -- "<path>" && git commit -m "<message>" -- "<path>"`.
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.

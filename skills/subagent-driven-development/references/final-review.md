@@ -29,8 +29,8 @@ path; the plan/spec paths; the plan's Review Focus section verbatim if it
 has one; every `review per-task` task with its class, which had its own task
 review (so the last review spends its depth on the seams around them); every
 `review at final` task, which had none, so the final reviewer does the task
-review's work on it first; the ledger's deferred-minor and
-parked-with-ruling lines verbatim; every `rebased` and `Wave <K>: fix` line
+review's work on it first; the ledger's deferred-minor lines and every
+`Ruling:` line verbatim; every `rebased` and `Wave <K>: fix` line
 (code no task review saw); and every `Task <N>: applied … proof:` line, a
 fix you applied yourself on the proven-trivial route without a re-review
 (the reviewer checks those as if unreviewed). Do not paste
@@ -44,10 +44,16 @@ Those sections come last, so read the whole result at `agent://<id>` before
 you act. Every "Declined to judge" line is a ruling you make and ledger,
 exactly like a plan conflict —
 `Final: Ruling: <behavior the reviewer set aside> — <what a reasonable person using this software gets, and why that stands or why it is now a finding> — <cost if wrong>`;
-one that becomes a finding joins the findings below.
+one that becomes a finding joins the findings below, and so does every
+triage line marked fix-before-merge. Ledger `Final: review dispatched
+(<agent id>)` when you send it.
 
-If the final whole-branch review returns findings, dispatch ONE fix subagent
-(a fresh `sdd-implementer`) with the complete findings list — not one fixer per finding.
+If a finding goes against a ruling you made, decide that first and ledger it.
+Then, for the findings that are left, dispatch ONE fix subagent
+(a fresh `sdd-implementer`) with the complete list — not one fixer per finding.
+Write the list to `<workspace>/final-fix-brief.md` as its brief, name
+`<workspace>/final-fix-report.md` as its report file, and ledger `Final: fix
+dispatched (FIX_BASE <sha7>, <agent id>)`.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave

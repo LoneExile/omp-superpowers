@@ -166,11 +166,12 @@ and the new one resumes from the same ledger.
   commits exist in git even when your context no longer remembers making
   them: after compaction, trust the ledger and `git log` over your own
   recollection. A ledger whose first line names a different plan file is
-  another plan's progress: leave it and start your own, fresh. A wave task
-  (its `dispatched` line names a worktree) with no `merged` or `complete`
-  line after it is still open in its worktree: finish it under
-  subagent-driven-development's resume rules and Complete the task before
-  continuing here. Finished waves need nothing.
+  another plan's progress: leave it and start your own, fresh. A task with a
+  `dispatched` line but no `complete` line is still open under
+  subagent-driven-development, with its fix rounds and maybe its own
+  worktree: finish it by that skill's
+  `skill://subagent-driven-development/references/resuming.md` before
+  continuing here. So is a wave whose last line is `suite fail`.
 - Create the ledger with its identity as the first line:
   `# SDD ledger — plan: <plan file path>`.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
@@ -225,7 +226,8 @@ in the workspace and read its tail; read a brief, not the whole plan.
   Read the brief for every task, including ones you remember from setup:
   what you remember is a summary, the brief has the exact values,
   signatures, and test cases.
-- Mark the task's todo in_progress.
+- Mark the task's todo in_progress, and ledger `Task <N>: started inline
+  (BASE <base7>)` in the same call as your first step.
 
 Every tool call is a turn that re-reads your whole context. Bookkeeping
 rides along with work — a ledger append in the same call as the commit,
@@ -266,6 +268,9 @@ in this session — not inferred from the diff looking right:
   it writes the command, exit status, summary line, and log filename into the ledger line.
 - Every `Expected:` line in the brief was compared against real output.
 - Every deviation from the brief has a `Ruling:` line in the ledger.
+- Everything the task made is committed: `git status --porcelain` lists only
+  the untracked files the `Setup:` line names. A new file you forgot to add
+  passes every test here and is missing from the review and the merge.
 
 **REQUIRED SUB-SKILL:** superpowers:verification-before-completion governs
 the claim. If any item is missing, the task is not complete: finish it.
@@ -278,6 +283,11 @@ tests, keeps the full output in the workspace, prints the tail, and — only
 if they pass — appends the completion line to the ledger:
 
 `Task <N>: complete (commits <base7>..<head7>, tests: <command> → exit 0 — <last line> (log: task-<N>-tests.log))`
+
+Pass a command that holds `&&`, `;`, `|` or `cd` as `-- bash -c '<command>'`.
+Typed bare, your shell runs everything after the first part outside
+`task-done`, which records that part's success as the task's. If the brief
+names no command for the whole task, run every test file it names in one.
 
 A failing run records nothing; the task is not complete. When it records,
 mark the todo complete and take the next task.

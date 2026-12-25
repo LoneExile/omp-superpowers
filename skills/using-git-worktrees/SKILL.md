@@ -40,6 +40,8 @@ Report with branch state:
 - On a branch: "Already in isolated workspace at `<path>` on branch `<name>`."
 - Detached HEAD: "Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time."
 
+**On omp, run `git config --get ovnfs.checkout` too.** If it prints a name, you are in an ovnfs checkout, an isolated copy with its own git directory: `GIT_DIR == GIT_COMMON` there, but it is not a normal repo. Report "Already in isolated ovnfs checkout `<name>` on branch `<branch>`." and skip to Step 2. Do NOT create a worktree: finishing-a-development-branch lands the checkout's own branch, and would miss work done in a worktree beside it.
+
 **If `GIT_DIR == GIT_COMMON` (or in a submodule):** You are in a normal repo checkout.
 
 Has the user already indicated their worktree preference in your instructions? If not, ask for consent before creating a worktree:
@@ -48,7 +50,7 @@ Has the user already indicated their worktree preference in your instructions? I
 
 Honor any existing declared preference without asking. If the user declines consent, work in place and skip to Step 2.
 
-**On omp, your human partner has a one-line answer:** `/wt <branch>` moves *this session* into a new worktree on a new branch off `HEAD`, carrying uncommitted changes with it (clone-first, so `node_modules`/`target` come along). Only your human partner can run it — it is a slash command, refused while you are streaming. If they do, re-run the detection above: `GIT_DIR != GIT_COMMON` now holds, so skip to Step 2. (`worktree.cleanSource: true` additionally runs `git reset --hard` + `git clean` on the *original* checkout afterwards; it is off by default.)
+**On omp, your human partner has a one-line answer:** `/wt <branch>` moves *this session* into a new worktree on a new branch off `HEAD`, carrying uncommitted changes with it (clone-first, so `node_modules`/`target` come along). Only your human partner can run it — it is a slash command, refused while you are streaming. The command alone gives you no turn, so ask them to say so once they have run it. Then re-run the detection above: `GIT_DIR != GIT_COMMON` now holds, or, with ovnfs on omp's `PATH`, `git config --get ovnfs.checkout` prints a name; either way, skip to Step 2. (`worktree.cleanSource: true` additionally runs `git reset --hard` + `git clean` on the *original* checkout afterwards; it is off by default.)
 
 ## Step 1: Create Isolated Workspace
 
@@ -84,14 +86,14 @@ omp exposes no worktree *tool* to the agent — `/wt` and `/move` are slash comm
 
 ```bash
 repo=$(basename "$(git rev-parse --show-toplevel)")
-path=~/.omp/wt/"$BRANCH_NAME-$repo"
-omp worktree add -b "$BRANCH_NAME" "$path"      # optional trailing commit-ish, default HEAD
+wt=~/.omp/wt/"$BRANCH_NAME-$repo"
+omp worktree add -b "$BRANCH_NAME" "$wt"      # optional trailing commit-ish, default HEAD
 ```
 
 Rules, each measured on omp 18.4.10:
 
 - **Put it under `~/.omp/wt/`** (or the configured `worktree.base`). That is the registry `omp worktree list` / `omp worktree clear` manage; a worktree created elsewhere is a valid git worktree that omp cannot see — the phantom state this step exists to avoid. Do not use `.worktrees/` on omp.
-- **It does not carry uncommitted changes.** It is clone-first (ignored build artifacts like `node_modules` come along, unless the clone falls back — next rule), but a dirty tree stays behind. If your human partner has work in flight, either commit/stash it first or ask them to use `/wt <branch>`, which does carry it.
+- **It does not carry uncommitted changes.** It is clone-first (ignored build artifacts like `node_modules` come along, unless the clone falls back — next rule), but a dirty tree stays behind. If your human partner has work in flight, either commit/stash it first or ask them to use `/wt <branch>`, which does carry it. Untracked `.env` files stay behind too: if the setup or the tests need one, copy it over.
 - **Clone-first can fall back to a plain checkout.** Cloning needs a filesystem that supports copy-on-write clones (measured: APFS clones, HFS+ does not) and a target outside the source checkout (measured on APFS: an in-repo target such as Step 1b's `.worktrees/` fails to clone). When it cannot, omp prints `warning: worktree clone fell back to plain checkout: …` and still exits 0; the worktree then lacks `node_modules`, `target`, and other ignored artifacts, so run Step 2's install as for any fresh checkout. `worktree.clone: false` turns clone-first off.
 - **Your working directory does not follow.** `cd` in `bash` is per call, and `read`/`edit`/`glob` resolve relative paths against the *session* cwd. After creating the worktree, ask your human partner to run `/move <path>` so the session follows you. Until then, use absolute paths for everything under the worktree, and run commands there with the `bash` tool's `cwd` parameter set to the worktree path — or `cd <path> && <cmd>` in the same call (a leading `cd <path> &&` is lifted into `cwd`; the `cd` does not carry to the next call).
 - **Subagents start in the session cwd, not your `cd`.** The `task` tool has no `cwd` argument, so until `/move` a subagent works in the ORIGINAL checkout, not the worktree (measured: after `omp worktree add`, a dispatched subagent's `pwd` was the original checkout). Get `/move` done before dispatching any subagent — implementer, reviewer, or scout. If you cannot, put the worktree's absolute path in every dispatch and tell the subagent to use absolute paths and the `bash` tool's `cwd` parameter throughout.
@@ -131,7 +133,7 @@ Skip this check if the selected directory is outside the repository (for example
 git check-ignore -q "<project-local-worktree-dir>/"
 ```
 
-**If NOT ignored (exit 1):** Add to `.gitignore`, commit the change, then proceed.
+**If NOT ignored (exit 1):** Add to `.gitignore`, commit that file alone (`git commit -m "<message>" -- .gitignore`, so nothing already staged goes in with it), then proceed.
 
 **Why critical:** Prevents accidentally committing worktree contents to repository.
 
@@ -179,7 +181,7 @@ Run tests to ensure workspace starts clean:
 npm test / cargo test / pytest / go test ./...
 ```
 
-**If tests fail:** Report failures, ask whether to proceed or investigate.
+**If tests fail:** Report failures, ask whether to proceed or investigate. If they say proceed, keep the failing tests' names (a plan executor ledgers them as `Baseline: fails <tests>`): they never count as this work's failures.
 
 **If tests pass:** Report ready.
 
@@ -195,7 +197,7 @@ Ready to implement <feature-name>
 
 | Situation | Action |
 |-----------|--------|
-| Already in linked worktree | Skip creation (Step 0) |
+| Already in linked worktree, or an ovnfs checkout | Skip creation (Step 0) |
 | In a submodule | Treat as normal repo (Step 0 guard) |
 | Native worktree tool available | Use it (Step 1a) |
 | No native tool | Git worktree fallback (Step 1b) |

@@ -3,6 +3,10 @@
 Part of superpowers:subagent-driven-development. Read it in Setup, before
 you dispatch Task 1.
 
+If your human partner told you to go on although baseline tests fail, ledger
+`Baseline: fails <tests>`. Those never count as this run's failures, in a
+task, a wave or the final review.
+
 Before dispatching Task 1, scan the plan once for conflicts, writing down
 what you checked as you check it:
 

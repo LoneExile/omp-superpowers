@@ -85,7 +85,7 @@ The usual path, skill by skill:
    - **A quick task, or a new one-file script with obvious defaults** is done at once, and you hear which defaults it chose.
    - **A small change** is shown to you as the actual lines, when they fit in a message. After your yes the session builds it itself, test first, and commits once.
    - **A project** starts with a look at what is already there. The agent asks only what would change the result, and its question comes with the design it would build, so you can answer or just say yes. When nothing is open, its first message is a short design for you to approve.
-   - **Security, money, data migrations, changes to existing behavior** (a default, an exit code, error handling) and the rest of its never-small list wait for your approval, however completely you specified them. The extension tells the agent that omp's act-without-asking rules don't override that, which omp 18.18.3 otherwise does.
+   - **Security, payments, data migrations, changes to existing behavior** (a default, an exit code, error handling) and the rest of its never-small list wait for your approval, however completely you specified them. A bug you report doesn't: the agent finds the cause and fixes it, test first. The extension tells the agent that omp's act-without-asking rules don't override that, which omp 18.18.3 otherwise does.
 2. `read skill://writing-plans` — produce `docs/plans/<date>-<name>.md`, pick the execution method, and ask once for approval of the design, the plan and the method together
 3. `read skill://subagent-driven-development` — execute the plan via subagents, independent tasks in parallel. If you swap to Native in that approval, `executing-plans` runs instead: the session does every task itself, and only the final review is a subagent (`sdd-final-reviewer`)
 4. `read skill://finishing-a-development-branch` — merge, open a PR, or keep the branch
@@ -168,7 +168,7 @@ The two reviewer seats have no `bash`, `edit`, or filesystem `write`: the review
 
 Most work needs no second copy of your repository: writing-plans' default is a new branch in this checkout, and a small change gets its branch there too. Copies come in two places.
 
-**A separate workspace for the session**, when you ask for one. Answer with `/wt <branch>`, which moves the session into a new worktree and carries your uncommitted changes. When the agent makes it, using-git-worktrees uses `omp worktree add` under `~/.omp/wt/` and asks you to `/move` there, because a `cd` never moves omp's tools.
+**A separate workspace for the session**, when you ask for one. Run `/wt <branch>`, which moves the session into a new worktree and carries your uncommitted changes, then say go: the command alone doesn't start the agent. With [ovnfs](https://github.com/stencil-hq/ovnfs) installed, omp makes an ovnfs checkout instead, and the skills treat it the same way. When the agent makes it, using-git-worktrees uses `omp worktree add` under `~/.omp/wt/` and asks you to `/move` there, because a `cd` never moves omp's tools.
 
 **One copy per parallel task** in a subagent-driven-development wave: an `omp worktree add` worktree on a `sdd/<plan>/task-<N>` branch, merged back into the plan branch with `--no-ff`.
 

@@ -21,9 +21,9 @@ approved a small change to software, before you touch a file.
    stage only your hunks (`git apply --cached` with a patch of just them;
    `git add -p` needs a terminal), or ask.
 5. Before you call it done, follow
-   superpowers:verification-before-completion: name the commit, the
-   command you ran, what it printed, and any changes in the tree that
-   aren't yours.
+   superpowers:verification-before-completion: name the commit and its
+   branch, the command you ran, what it printed, and any changes in the
+   tree that aren't yours.
 
 Your human partner reviews that commit; it is the only review a small
 change gets.

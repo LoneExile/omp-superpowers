@@ -78,7 +78,7 @@ omp ships a built-in `todo` tool (`init`, `start`, `done`, `rm`, `drop`, `append
 
 ## Vibe mode
 
-`/vibe` makes the session a director of worker sessions. You are the director when your tools include `vibe_spawn` but not `task` (a hidden `<vibe-mode>` block before each prompt also says "Vibe mode ON. You are DIRECTOR"). The director keeps `read`, `todo`, the `vibe_*` tools (`vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list`) and any MCP tools. It has no `task`, `bash`, `edit`, `write`, `grep`, `glob` or `ask`. MCP tools stay, but omp's vibe rule still applies (never edit, run, grep or build yourself), so do not run commands through an MCP tool either. Every instruction that needs a missing tool goes to a worker.
+`/vibe` makes the session a director of worker sessions. You are the director when your tools include `vibe_spawn` but not `task` (a hidden `<vibe-mode>` block before each prompt also says "Vibe mode ON. You are DIRECTOR"). The director has `read`, `todo` and the `vibe_*` tools (`vibe_spawn`, `vibe_send`, `vibe_wait`, `vibe_kill`, `vibe_list`), and nothing else: no `task`, `bash`, `edit`, `write`, `grep`, `glob` or `ask`, and no MCP tools (read in 19.8.14's source). Every instruction that needs a missing tool goes to a worker.
 
 | Action skills request | Vibe director's equivalent |
 | --- | --- |

@@ -48,7 +48,11 @@ GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 # Capture now, while still inside the workspace — Step 5 changes directory
 # before cleanup (Step 6) needs this value
 WORKTREE_PATH=$(git rev-parse --show-toplevel)
+printf 'GIT_DIR=%s\nGIT_COMMON=%s\nWORKTREE_PATH=%s\n' "$GIT_DIR" "$GIT_COMMON" "$WORKTREE_PATH"
 ```
+
+If your shell keeps no variables between calls, write the printed paths into
+the later commands: an empty `$WORKTREE_PATH` makes every check print nothing.
 
 In an ovnfs checkout (`git config --get ovnfs.checkout` prints its name), run
 both checks below too: there `GIT_DIR == GIT_COMMON`. Its removal has more
@@ -149,16 +153,16 @@ is theirs.
 ```bash
 # Get main repo root for CWD safety
 MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-toplevel)
-cd "$MAIN_ROOT"
 
-# Merge first — verify success before removing anything
-git checkout <base-branch>
-git pull
-git merge <feature-branch>
-
-# Verify tests on merged result
-<test command>
+# Merge first — verify success before removing anything. One chain: if the
+# checkout fails, a merge would land on whatever branch is checked out.
+# Then verify the tests on the merged result.
+cd "$MAIN_ROOT" && git checkout <base-branch> &&
+  { git pull; git merge <feature-branch>; } && <test command>
 ```
+
+If `<base-branch>` can't be checked out (another worktree has it, or local
+changes are in the way), stop and say so: nothing was merged.
 
 If tests fail on the merged result: stop, leave the worktree and branch in
 place, and investigate — nothing has been pushed, so the merge is local
@@ -216,7 +220,9 @@ MAIN_ROOT=$(git -C "$(git rev-parse --git-common-dir)/.." rev-parse --show-tople
 cd "$MAIN_ROOT"
 ```
 
-Then clean up the worktree (Step 6) and force-delete the branch. In a
+Then clean up the worktree (Step 6) and force-delete the branch. If Step 6
+has to ask about files, leave out its answer (a) and its "Merged and tested":
+the branch (a) commits to is about to be deleted. In a
 normal repo (`GIT_DIR == GIT_COMMON`, for example a branch made in this
 checkout) the branch is still checked out here, and git refuses to delete
 it, so switch away first:
@@ -247,10 +253,10 @@ repository and changes no file there. Then merge in the folder, with the
 that `<feature-branch>` is now in their repository and why you did not merge
 it. If the merged tests fail, stop as Option 1 above does: keep the branch
 and the checkout, and skip *The checkout itself* below.
-`ovnfs apply <checkout> --branch <base-branch>` while the folder has
-`<base-branch>` checked out moves that branch and its index but leaves the
-folder's files as they were, so the merge shows there as uncommitted changes
-that undo it. Plain `ovnfs apply <checkout>`, without `--branch`, brings the
+Never apply to the branch the folder has checked out, be it `<base-branch>`
+or `<feature-branch>`: ovnfs moves that branch and its index but leaves the
+folder's files as they were, so they show as uncommitted changes that undo
+the work. Give it another branch name there. Plain `ovnfs apply <checkout>`, without `--branch`, brings the
 changes back as uncommitted edits, without the commits.
 
 **Option 2:** as above; the push goes from the checkout.
@@ -279,14 +285,16 @@ the folder never got. Run all three checks before you ask or remove:
 ```bash
 git -C "$WORKTREE_PATH" config --get ovnfs.checkout
 git -C "<folder>" config --get ovnfs.checkout
-{ git -C "$WORKTREE_PATH" for-each-ref --format='%(objectname) %(refname:short)' refs/heads refs/tags
+{ git -C "$WORKTREE_PATH" for-each-ref --format='%(objectname) %(refname:short)' refs/heads
   git -C "$WORKTREE_PATH" stash list --format='%H %gd: %gs'; } |
   while read -r sha name; do git -C "<folder>" cat-file -e "$sha" 2>/dev/null || echo "$name"; done
+git -C "$WORKTREE_PATH" for-each-ref --format='%(objectname) %(refname:short)' refs/tags |
+  while read -r sha tag; do [ "$(git -C "<folder>" rev-parse -q --verify "refs/tags/$tag")" = "$sha" ] || echo "$tag"; done
 ```
 
 No line, or `<checkout>` twice: a path is empty or wrong, so none of the
-three checks counts. Fix it and rerun them. Any other line names work whose
-commits only the checkout has.
+three checks counts. Fix it and rerun them. Any other line names a branch,
+tag or stash only the checkout has.
 
 If a check lists files, stop. Leave the checkout as it is and ask Step 6's
 question, where `<path>` is the checkout, "worktree" means the checkout and
@@ -331,7 +339,7 @@ Step 2, from before that directory change.
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 (An ovnfs checkout: *The checkout itself*, end of Step 5.)
 
-**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
+**If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare (on omp, `~/.omp/wt/` or the configured `worktree.base`):** Superpowers
 created this worktree — we own cleanup:
 
 Run the block below only when both Step 2 checks, re-run against
@@ -344,6 +352,10 @@ refusing):
 git worktree remove "$WORKTREE_PATH"
 git worktree prune  # Self-healing: clean up any stale registrations
 ```
+
+On omp, when the session itself works in that worktree (it was moved there
+with `/move` or `/wt`), removal deletes the session's own directory. Ask your
+human partner to run `/move <main repo root>` first, then remove it.
 
 **If removal is refused** (`contains modified or untracked files`), or
 Step 2 listed files: the worktree holds files that exist nowhere else —
@@ -367,7 +379,9 @@ Which?
 
 Act only on the choice they pick. No answer means (d), leave the
 worktree. Never pick (c), delete, for them, and never describe deleted
-files as recoverable.
+files as recoverable. After (a), merge the branch again and rerun the tests
+before you remove anything: the first merge doesn't have that commit. For
+(b), never overwrite a file that is already there: ask.
 
 Directories under `.superpowers/` are local scratch and mockups, not
 branch commits — move them into `<main repo root>`, delete them, or leave
@@ -395,7 +409,7 @@ place. If your platform provides a workspace-exit tool, use it.
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
 | "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
 | "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the work lands. |
-| "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare. Everything else belongs to the host. |
+| "This other worktree looks stale — I'll clean it too" | Clean up only the worktree this work was done in, and only where Step 6 says it is ours. Everything else belongs to the host. |
 | "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
 | "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. `rm`, `git clean`, and `git stash` are all deletion here. Show the list and ask. |
 | "They said clean up, so that covers these files" | They asked to clean up a worktree. They have not seen these files. Ask about the files. |

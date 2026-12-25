@@ -44,7 +44,7 @@ host without it), re-pointed with `task.agentModelOverrides`. Its result has
 findings with severities, a `### Ledger triage` over the `Ruling:` lines you
 passed (a line it marks fix-before-merge is a finding like any other), a
 `### Declined to judge` list, and **Mergeable:**, in that order. The task
-result previews only the first 5,000 characters and those sections come
+result can arrive cut to its first 5,000 characters, and those sections come
 last, so read the whole result at `agent://<id>` — the id exactly as the
 result reports it — before you sort any finding.
 
@@ -85,7 +85,8 @@ second reviewer: write the test that reproduces the finding, watch it
 fail, make it pass, then run the whole suite. Record each in the ledger as
 `Final: fixed <finding> — <test name> RED→GREEN, suite <N>/<N>`. A fix
 without a test that failed first is not verified; a suite that is not
-green after the pass means the pass is not over. Do not dispatch a
+green after the pass (but for the ledger's `Baseline: fails` tests) means
+the pass is not over. Do not dispatch a
 re-review: it would re-read a diff whose covering tests already answer
 "addressed" and whose suite run already answers "broke nothing".
 

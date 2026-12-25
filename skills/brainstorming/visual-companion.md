@@ -67,6 +67,13 @@ bash scripts/start-server.sh --project-dir /path/to/project --open
 
 On Windows, the script auto-detects and switches to foreground mode (which blocks the tool call). Use `run_in_background: true` on the Bash tool call so the server survives across conversation turns, then read `$STATE_DIR/server-info` on the next turn to get the URL and port.
 
+**omp:**
+```bash
+# `scripts/…` does not resolve from the project: get the real path first,
+# and use it for stop-server.sh too. The server outlives the bash call.
+bash "$(realpath skill://brainstorming/scripts)/start-server.sh" --project-dir /path/to/project --open
+```
+
 **Codex:**
 ```bash
 # Codex reaps background processes. The script auto-detects CODEX_CI and

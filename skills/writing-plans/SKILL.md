@@ -219,10 +219,10 @@ consent question with "no new worktree", so the run needs no `/move` from
 them; the execution skill creates the branch at its Setup. If `git status
 --porcelain` lists a change to a tracked file or anything staged, say so in
 the same message: a run in place needs those committed or stashed first.
-They can answer `/wt <branch>` instead to move the session into its own
-worktree:
+They can run `/wt <branch>` instead to move the session into its own
+worktree, then say go: the command alone gives you no turn.
 
-**"Design: `docs/specs/<filename>.md`. Plan: `docs/plans/<filename>.md`, <N> tasks. I'll run it <method> on a new branch `<branch>` in this checkout, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Calls I made for you: <the decisions marked as your call, one line each>. Approve both, or tell me what to change, the method included; reply `/wt <branch>` if you want it in its own worktree."**
+**"Design: `docs/specs/<filename>.md`. Plan: `docs/plans/<filename>.md`, <N> tasks. I'll run it <method> on a new branch `<branch>` in this checkout, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Calls I made for you: <the decisions marked as your call, one line each>. Approve both, or tell me what to change, the method included; if you want it in its own worktree, run `/wt <branch>` and then say go."**
 
 Leave out the Design line when there is no new design document, and the
 calls line when you made none. When they already named the method, use

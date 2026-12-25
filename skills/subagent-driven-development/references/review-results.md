@@ -33,8 +33,8 @@ re-dispatch, and ledger the retry. Never treat a gap as "clean" or as a
 finding. The schema admits the gap outright so a reviewer is never pushed
 to invent verdicts for a package it did not read.
 
-**Read the whole result.** omp previews a subagent result longer than 5,000
-characters head-only and marks the cut with a pointer
+**Read the whole result.** omp cuts a long subagent result to its first
+5,000 characters and marks the cut with a pointer
 (`<preview full-output="agent://<id>">`). Before you act on any result that
 carries that pointer, read `agent://<id>` in full — or one structured field,
 `agent://<id>/<field>` (nested: `agent://<id>/findings/0/body`). The

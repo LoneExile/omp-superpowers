@@ -6,6 +6,34 @@ A version is `<upstream version>-omp.<n>`: the upstream release this fork is syn
 
 ## [Unreleased]
 
+A second full review of 7.1.0-omp.1, in a new session. Everything below was found by it.
+
+### Fixed
+
+- **A bug you report gets fixed, without an approval step.** "`spend list` with no file name prints `no such file: undefined`. Fix it." counted as a change to existing behavior, so the agent found the cause and then stopped to ask, in 4 of 4 runs. Now it finds the cause and fixes it, test first, in 7 of 7. A request to change how something works still waits for your yes, and a change to security or login still gets a written design first (19 of 20 runs, as in 7.1.0-omp.1).
+- **A command that adds up amounts is no longer sized as a money project.** The never-small list now says payments or billing.
+- **The agent cleans up its own worktree under `~/.omp/wt/`.** In a later session it took that worktree for someone else's and left it, with its branch, in 2 of 3 runs. Now it removed it in 5 of 5.
+- **It no longer deletes the folder your session is running in.** After a merge it did in 4 of 5 runs, and omp's tools then pointed at nothing. Now it asks you to `/move` out first (2 of 2).
+- **A failed checkout stops the merge.** If the base branch could not be checked out, the commands went on and merged into whatever branch was.
+- **A tag in an ovnfs checkout is noticed even when your folder has its commit.**
+- **Work a task forgot to commit is caught before its review.** A new file nobody added passes every test in the folder but is missing from the review and the merge.
+- **Resuming a plan leaves your own unfinished merge alone.** The skill told the agent to abort any merge in progress. Now it aborts only a merge of one of the plan's own task branches, and asks about any other. (The agents asked in 2 of 2 runs with either text.)
+- **Tests that failed before the plan started don't count against it**, once you say to go on despite them.
+- **The final review and its fix are recorded when they are sent**, so a resumed session does not start a second one.
+- The visual companion has a start command that works in omp. The old one used a path that does not exist in your project.
+- `/wt` alone does not start the agent, so the prompts and the README now tell you to say go after it.
+
+### Tested for the first time
+
+7.1.0-omp.1 listed these as not tested. Each ran 3 times, picking up a plan from a prepared state, and ended with a clean final review and no leftovers:
+
+- **Two parallel tasks whose merge conflicts.** The merge was aborted, the later task was rebased with both changes kept, and the full suite ran on the result.
+- **A third fix round.** It went to the stronger implementer every time, and the bug that had survived two rounds was gone.
+
+Still not tested: vibe mode, omp versions before 19.8.14, and machines without Anthropic models.
+
+Runs are on omp 19.8.14 with claude-sonnet-5-6, plus one or two with claude-opus-5-6 in most groups. Counts and prompts are in the [test results](docs/specs/2026-12-25-sync-v7.1.0-results.md#second-review).
+
 ## [7.1.0-omp.1] - 2026-12-25
 
 Upstream v7.1.0 for omp: fewer questions before small jobs, cleanup that asks before it removes your work, and agents that read every file to the end.

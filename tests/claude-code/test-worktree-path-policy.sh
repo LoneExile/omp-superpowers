@@ -58,6 +58,7 @@ assert_contains "$USING_SKILL" 'default to `.worktrees/` at the project root' "u
 
 assert_not_contains "$FINISHING_SKILL" "$LEGACY_PATH" "finishing-a-development-branch does not treat old global path as owned"
 assert_contains "$FINISHING_SKILL" '`.worktrees/` or `worktrees/`' "finishing-a-development-branch keeps project-local cleanup ownership"
+assert_contains "$FINISHING_SKILL" '`~/.omp/wt/`' "finishing-a-development-branch owns the worktrees using-git-worktrees makes on omp"
 
 assert_not_contains "$ROTOTILL_SPEC" "$LEGACY_PATH" "rototill spec does not preserve old global path policy"
 if [[ -e "$ROTOTILL_PLAN" ]]; then

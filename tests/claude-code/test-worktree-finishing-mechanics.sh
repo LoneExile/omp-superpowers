@@ -494,6 +494,106 @@ removal_refuses_untracked() {
     fi
 }
 
+# Step 5 changes directory and Step 6 removes "$WORKTREE_PATH", so an agent
+# whose shell keeps no variables between calls has to see Step 2's values.
+step2_prints_the_paths_later_steps_need() {
+    local detect repo wt out
+    detect="$(skill_fence "$FINISHING_SKILL" '## Step 2: Detect Environment')"
+    repo="$CASE_DIR/repo"
+    finishing_fixture "$repo" $'.worktrees/\n'
+    wt="$(cd "$repo/.worktrees/feat" && pwd -P)"
+    out="$(cd "$wt" && bash -c "$detect")"
+    if has_line "$out" "WORKTREE_PATH=$wt" && [[ "$out" == *"GIT_DIR="*"GIT_COMMON="* ]]; then
+        pass "Step 2 prints GIT_DIR, GIT_COMMON and WORKTREE_PATH"
+    else
+        fail "Step 2 prints GIT_DIR, GIT_COMMON and WORKTREE_PATH"
+        echo "    got: '$out'"
+    fi
+}
+
+# Option 1 merges into whatever branch is checked out. When the base branch
+# cannot be checked out (another worktree has it), the merge must not land on
+# the branch that is.
+option1_does_not_merge_into_another_branch() {
+    local merge repo before out
+    merge="$(skill_fence "$FINISHING_SKILL" '### Option 1: Merge Locally')"
+    if [[ -z "$merge" ]]; then
+        fail "no bash fence under Option 1"
+        return
+    fi
+    merge="${merge//"<base-branch>"/main}"
+    merge="${merge//"<feature-branch>"/feat}"
+    merge="${merge//"<test command>"/echo TESTS-RAN}"
+
+    repo="$CASE_DIR/base-elsewhere"
+    finishing_fixture "$repo" $'.worktrees/\n'
+    printf 'work\n' >"$repo/.worktrees/feat/work.txt"
+    git -C "$repo/.worktrees/feat" add work.txt
+    fixture_commit "$repo/.worktrees/feat" work
+    git -C "$repo" switch -q -c dev
+    git -C "$repo" worktree add -q "$CASE_DIR/view" main
+    before="$(git -C "$repo" rev-parse dev)"
+    out="$(cd "$repo/.worktrees/feat" && bash -c "$merge" 2>&1)" || true
+    if [[ "$(git -C "$repo" rev-parse dev)" == "$before" && "$out" != *TESTS-RAN* ]]; then
+        pass "main is checked out elsewhere: nothing is merged into dev, and no test run follows"
+    else
+        fail "main is checked out elsewhere: nothing is merged into dev, and no test run follows"
+        echo "    got: $out"
+    fi
+
+    repo="$CASE_DIR/no-remote"
+    finishing_fixture "$repo" $'.worktrees/\n'
+    printf 'work\n' >"$repo/.worktrees/feat/work.txt"
+    git -C "$repo/.worktrees/feat" add work.txt
+    fixture_commit "$repo/.worktrees/feat" work
+    out="$(cd "$repo/.worktrees/feat" && bash -c "$merge" 2>&1)" || true
+    if [[ "$(git -C "$repo" show main:work.txt 2>/dev/null)" == work && "$out" == *TESTS-RAN* ]]; then
+        pass "no remote to pull from: the work is merged into main, and the tests run"
+    else
+        fail "no remote to pull from: the work is merged into main, and the tests run"
+        echo "    got: $out"
+    fi
+}
+
+# `ovnfs rm` deletes a tag the folder never got, even when the folder has the
+# commit it names. The last check before it has to list that tag. Two plain
+# clones stand in for the folder and its ovnfs checkout.
+ovnfs_check_lists_a_tag_the_folder_lacks() {
+    local check folder copy sha out
+    check="$(skill_fence "$FINISHING_SKILL" '- Other branches, tags and stashes:')"
+    if [[ -z "$check" ]]; then
+        fail "no bash fence after \"Other branches, tags and stashes\""
+        return
+    fi
+    folder="$CASE_DIR/folder"
+    copy="$CASE_DIR/copy"
+    git init -q -b main "$folder"
+    fixture_commit "$folder" initial
+    git -C "$folder" tag shared
+    git clone -q "$folder" "$copy"
+    git -C "$copy" config ovnfs.checkout demo
+    check="${check//"<folder>"/$folder}"
+
+    out="$(WORKTREE_PATH="$copy" bash -c "$check" 2>&1)" || true
+    if [[ "$out" == demo ]]; then
+        pass "the folder has every branch and tag: the check prints only the checkout's name"
+    else
+        fail "the folder has every branch and tag: the check prints only the checkout's name"
+        echo "    got: '$out'"
+    fi
+
+    git -C "$copy" tag v2.0.0
+    sha="$(git -C "$copy" -c user.name=Test -c user.email=test@example.com commit-tree -m side 'HEAD^{tree}')"
+    git -C "$copy" branch side "$sha"
+    out="$(WORKTREE_PATH="$copy" bash -c "$check" 2>&1)" || true
+    if has_line "$out" v2.0.0 && has_line "$out" side && ! has_line "$out" shared; then
+        pass "a tag and a branch only the checkout has are listed; a shared tag is not"
+    else
+        fail "a tag and a branch only the checkout has are listed; a shared tag is not"
+        echo "    got: '$out'"
+    fi
+}
+
 echo "=== Test: worktree and finishing mechanics ==="
 
 run_case ignore_check_uses_selected_dir
@@ -503,6 +603,9 @@ run_case poetry_install_only_for_poetry_projects
 run_case step2_checks_untracked_and_superpowers_dirs
 run_case removal_deletes_superpowers_without_gate
 run_case removal_refuses_untracked
+run_case step2_prints_the_paths_later_steps_need
+run_case option1_does_not_merge_into_another_branch
+run_case ovnfs_check_lists_a_tag_the_folder_lacks
 
 echo ""
 if [[ "$FAILURES" -gt 0 ]]; then

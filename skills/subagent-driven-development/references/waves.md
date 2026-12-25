@@ -36,16 +36,18 @@ own private git directory, and its `ovnfs apply --branch` writes them to
 the folder ovnfs copied, which is not the plan checkout when the plan
 checkout is an ovnfs checkout itself. If a wave task's copy is an ovnfs
 checkout anyway, bring its branch into the plan checkout with
-`git fetch <its path> sdd/<plan>/task-<N>:sdd/<plan>/task-<N>` before
-each review package and before the merge, never with `ovnfs apply`, and
-remove it with `ovnfs rm <name>` where this skill says
-`git worktree remove`.
+`git fetch <its path> +sdd/<plan>/task-<N>:sdd/<plan>/task-<N>` before
+each review package and before the merge (the `+` lets a rebased branch
+through), never with `ovnfs apply`. Where this skill says `git worktree
+remove`, use `ovnfs rm <name>`, only after `git -C <its path> status
+--porcelain -uall` prints nothing: it never refuses.
 
 `<plan>` is the plan file's name without `.md`;
 superpowers:using-git-worktrees says why `omp worktree add` and
 `~/.omp/wt/`. Then, in each new worktree and before dispatching, run the
 project's install step there (`npm ci`, `uv sync`, the plan's setup
-command), even when the clone succeeded. A clone that fell back to a
+command), even when the clone succeeded, and copy over an untracked `.env`
+the tests need: omp's clone leaves `.env` files out. A clone that fell back to a
 plain checkout has no `node_modules` or other build output at all, and a
 successful clone copies an in-project virtualenv (`.venv`) that keeps
 absolute paths into the plan checkout — its scripts' interpreter, any
@@ -90,6 +92,7 @@ a file outside its brief goes last: see DONE_WITH_CONCERNS in
 
 ```bash
 git merge --no-ff --no-commit "sdd/<plan>/task-<N>"
+# if the merge changed a manifest or a lockfile, install first (`npm ci`, not `npm install`)
 # run the task's covering tests on the merged tree, output to a workspace file
 git commit --no-edit
 ```
@@ -130,7 +133,9 @@ Right after the merge commit, ledger `Task <N>: merged (<sha7>)`, then
 remove the task's worktree and branch: `git worktree remove <path>`, then
 `git branch -d "sdd/<plan>/task-<N>"`. If the removal refuses, read
 `git -C <path> status --short`: use `--force` only when nothing it lists is
-missing from the merge; otherwise ledger it and leave it for Finish.
+missing from the merge; otherwise ledger it and leave it for Finish. A
+refusal that names submodules lists nothing: before `--force`, fetch each
+submodule's new commits into the plan checkout's copy of that submodule.
 
 After the last task of a wave of two or more merges, run the full suite once
 in the plan checkout, output to a workspace file, and ledger `Wave <K>:
@@ -138,7 +143,8 @@ suite pass` or `Wave <K>: suite fail (<failing tests>)`. Implementers ran
 only their covering tests, in worktrees without their siblings, so this is
 the first full run on the combined tree. Any failure here gets a fix on the
 plan checkout before the next wave or the final review — the last wave's
-suite runs too.
+suite runs too. A test on the ledger's `Baseline: fails` line failed before
+the plan started: it is not a failure here.
 
 **A fix on the plan checkout:** write a brief,
 `<workspace>/wave-<K>-fix-brief.md`: the failing tests, the output file, the

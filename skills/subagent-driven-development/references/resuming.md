@@ -26,7 +26,11 @@ take each task by its last ledger line:
   write its `complete` line.
 - `dispatched` or `re-dispatched`: mid-implementation. Check `git log`
   from its BASE (on its task branch, for a wave task whose line names a
-  worktree) and read `agent://<id>` before you dispatch anything.
+  worktree) and read `agent://<id>` before you dispatch anything. In a new
+  session the agent is gone and that read fails: go by the commits, the
+  report file and `git status`, and send later rounds to a fresh agent.
+- `started inline`: executing-plans was on it, with the BASE that line
+  names. Same check; dispatch what is left with that BASE, never a newer one.
 - `fix round` or `rebased`: read `agent://<id>` first, and wait for a
   round still running. A `rebased` round that reported goes back to its
   merge; a `fix round` line with findings open goes to the next round,
@@ -41,9 +45,16 @@ take each task by its last ledger line:
   not added again, and gets the install step and its check again
   (`skill://subagent-driven-development/references/waves.md`).
 
+`Final: review dispatched` and `Final: fix dispatched` mean the final review,
+or its one fix wave, already ran or is running: go on from there, never start
+a second (`skill://subagent-driven-development/references/final-review.md`).
+
 Then check the plan checkout. A merge in progress (`git rev-parse -q
---verify MERGE_HEAD` prints a commit) was interrupted: run `git merge
---abort` and redo that task's merge (`skill://subagent-driven-development/references/waves.md`). A wave of two or
+--verify MERGE_HEAD` prints a commit) was interrupted. If that commit is the
+tip of one of this plan's `sdd/<plan>/task-<N>` branches, run `git merge
+--abort` and redo that task's merge (`skill://subagent-driven-development/references/waves.md`).
+Any other merge is your human partner's, with work an abort would destroy:
+ask. A wave of two or
 more whose tasks are all complete still needs its suite run, or its fix
 and rerun, before the next wave or the final review unless its last
 `Wave <K>:` line is `suite pass`
