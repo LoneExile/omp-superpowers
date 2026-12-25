@@ -8,37 +8,79 @@ A version is `<upstream version>-omp.<n>`: the upstream release this fork is syn
 
 ## [7.1.0-omp.1] - 2026-12-25
 
-Synced to upstream v7.1.0, and fixed for omp 19.8. Everything marked *measured* ran on omp 19.8.14 with claude-opus-5-6 at `medium`, against 7.0.2-omp.4.
+Upstream v7.1.0 for omp: fewer questions before small jobs, cleanup that asks before it removes your work, and agents that read every file to the end.
+
+### Upgrade
+
+```bash
+omp plugin upgrade @loneexile/omp-superpowers
+omp config set task.capEffortAtParent false   # recommended
+```
+
+Then restart omp. A plan you are halfway through carries on where it stopped.
+
+The second line lets each agent think at the level it was written for. By default omp keeps every subagent at or below your session's level, so from a `medium` session the final review runs at `medium` instead of `max`. The setting covers every subagent on the machine, so some may think longer and cost more.
 
 ### What you will notice
 
-- **Fewer questions before small things get built.** A new script that fits in one file is built at once, and you hear which defaults it chose. A small change to existing code shows you the actual lines and waits for your yes (measured on "add a `--quiet` flag": 3 of 3 runs, before 0 of 3). When the reason for a request is plain, the agent says what it takes it to be instead of asking.
-- **One question now comes with a design you can accept whole.** "Make a website for my bakery" gets one question, then "If I were designing this myself, I would…" (3 of 3). Say yes and it runs with it.
-- **What still waits for you is unchanged:** security, money, migrations, defaults and the rest of the never-small list. "A one-file script that stores my passwords" and "change the default port" changed nothing before an answer, 3 of 3 each.
-- **Cleaning up no longer loses files or commits.** In an ovnfs checkout, a saved brainstorm session was removed with the checkout 3 of 3 times, and once it was gone for good. Now the checkout stays and you are asked, in every run. When it held two things, 3 of 19 runs asked about only one of them; nothing was removed. If you answer "commit them", the commit is brought into your repository before the checkout goes. A branch or stash that exists only in the checkout now stops the removal too: Sonnet at `low` had deleted both in 5 of 6 runs, and now asks first in 18 of 18. Haiku often merges and cleans up without opening the skill, and those runs still lose them.
+| You ask for | Before | Now |
+|---|---|---|
+| "Add a `--quiet` flag" | the change described in words | the actual lines, before you say yes |
+| "Make a website for my bakery" | one question | one question, with a design you can accept as it is |
+| "Write a script that prints the 10 largest files" | an answer in chat, saved as a file in 1 of 3 runs | the file, written at once, with the defaults it chose |
+| "Write a script that stores my passwords", "change the default port" | waits for your yes | the same |
 
-### Changed
+Security, money, data migrations and changes to existing behavior still wait for your approval, however small they look.
 
-- **The subagent-driven-development skill reaches the agent whole.** It had grown to 71 KB, and omp delivers only the first and last 20 KB of a result over 50 KB, so 470 of its 1,120 lines never arrived. `SKILL.md` is now under 20,000 bytes and points to twelve files in `references/` at the step that needs each. The rules are the same; a fresh reader compared the two versions rule by rule. executing-plans got the same treatment, and CI fails if any `SKILL.md` passes 20,000 bytes.
-- **Every agent reads its files whole.** The five agents, their prompt templates and both plan skills follow one rule for reading a plan, brief, report or review package to the last line, with omp's Spotlight on or off. Measured: a 106 KB review package, no line missed either way; before, a reviewer's first read could show 73 of 1,854 lines.
-- **The five agents run on the 5-6 models**, at the same thinking levels as before: sonnet-5-6 for the per-task seats, opus-5-6 for escalation and the final review. The 5-5 models stay as each seat's second choice, for an omp that does not know the 5-6 ones.
-- **From upstream v7.1.0:** work never starts on `main` without your say-so, even after "go ahead"; a plan's own closing checks run before the final review; the final message lists every deferred minor as well as every ruling; each task's brief opens with the plan's header, so its global rules reach every implementer; and cleanup looks for saved brainstorm sessions and unfinished plans before it removes a worktree. Two of these carry a fix that upstream does not have yet: a plan titled "Phase 2 …" keeps its header (upstream's own open fix), and the cleanup check works with omp's built-in `find`, which prints nothing, and no error, when the first of two directories is missing.
-- **`requesting-code-review` no longer asks for a review after every task**, which contradicted the review list.
+### Cleaning up asks first
+
+Before it removes a worktree or an [ovnfs](https://github.com/stencil-hq/ovnfs) checkout, the agent looks for work that exists nowhere else: uncommitted files, saved brainstorms and unfinished plans. In an ovnfs checkout it also looks for commits, branches, tags and stashes your folder never got, because `ovnfs rm` deletes those without a word. If it finds any, it lists them and asks, and the checkout stays until you answer.
+
+| Left in an ovnfs checkout | 7.0.2-omp.4 | This release |
+|---|---|---|
+| A saved brainstorm | removed with the checkout in 3 of 3 runs, once for good | kept in 3 of 3 |
+| A half-done branch and a stash, Sonnet at `low` | kept in 1 of 6 | kept in 18 of 18 |
+
+After you answer, it does what you said: "bring both over", "delete both" and "keep one" ended as asked in 28 of 28 runs.
+
+### Agents read everything they are given
+
+- **The subagent-driven-development skill arrives whole.** It had grown to 71 KB, and omp drops the middle of any result over 50 KB, so 470 of its 1,120 lines never reached the agent. It is now a short file that points to twelve reference files at the step that needs each. The rules are the same. executing-plans was trimmed the same way.
+- **Plans, briefs, reports and review packages are read to the last line**, with omp's Spotlight on or off. A 106 KB review package lost no line either way; before, a reviewer's first read could show 73 of 1,854.
+- CI now fails if any skill grows past 20,000 bytes.
+
+### Newer models
+
+The five agents run on `claude-sonnet-5-6` and `claude-opus-5-6`, at the same thinking levels as before. The 5-5 models stay as second choice, for an omp that does not know the new ones. On a task with six planted defects both generations found all six in every run, so this is no step back; it does not show the new ones are better. The final review took 7 to 9 minutes instead of 10.
+
+### Also from upstream v7.1.0
+
+- Work never starts on `main` without your say-so, even after "go ahead".
+- A plan's own closing checks run before the final review.
+- The final message lists every small issue left open, as well as every decision made for you.
+- Each task's brief opens with the plan's header, so the plan's global rules reach every implementer.
+
+Two of upstream's changes ship here with a fix it does not have yet: a plan titled "Phase 2 …" keeps its header, and the check for saved brainstorms works with omp's built-in `find`. Upstream's [release notes](https://github.com/obra/superpowers/blob/main/RELEASE-NOTES.md) cover the rest.
 
 ### Fixed
 
-- **`todo` operations.** The injected mapping named `block` and `unblock`, which omp no longer has.
-- **A plan's Review Focus reaches the final reviewer** after subagent-driven-development too, not only after executing-plans.
-- **Skill files are read through `skill://`**, never by their path on disk, where omp can shorten them: the injected mapping now says so for every skill.
+- The agent is no longer told that omp's `todo` tool can `block` and `unblock` tasks; omp dropped both.
+- A plan's *Review Focus* section now reaches the final reviewer after subagent-driven-development too.
+- `requesting-code-review` no longer asks for a review after every task, which contradicted the plan's own review list.
+- Agents are told to read skill files through `skill://`, because omp can shorten them when they are read by path.
 
-### Worth setting
+### Known limits
 
-- **`omp config set task.capEffortAtParent false`.** omp keeps every subagent at or below your session's thinking level, so from a `medium` session the final review, written for `max`, runs at `medium`. The setting covers every subagent on the machine, so others may think longer and cost more. See *Recommended omp settings* in the README, which now lists four settings.
+- **Don't use Haiku to finish a branch in an ovnfs checkout.** It usually merges and cleans up without opening the skill, so none of the checks run. In 6 of 6 runs of this release it deleted a half-done branch and a stash.
+- When a checkout held two leftover files, 3 of 19 runs asked about only one of them. The checkout stayed each time.
+- Not tested: merge conflicts between parallel tasks, a third fix round, vibe mode, omp versions before 19.8.14, and machines without Anthropic models.
 
 ### Documentation
 
-- **The README recommends four omp settings**: `task.capEffortAtParent: false` (above), and three that are off by default: `task.enableEffort` (high-risk task reviews get `effort: "hi"`), `task.showResolvedModelBadge` (see which model each seat ran on) and `astGrep.enabled` (the `ast_grep` tool three seats list), as a `config.yml` block and as `omp config set` commands, plus what to set without Anthropic credentials and which settings to leave at their defaults. It also corrects the `lsp` note: on omp 19.2.1 the `lsp` tool stays available to subagents, and `task.enableLsp` only adds LSP formatting and diagnostics to their edits. The install check's sample roster matches omp 19.2.1.
-- **The memory-tools note is labelled by omp version.** "Memory tools attach only when the agent's `tools:` list names them" was measured on omp 18.4.10. omp 19.2.1's source adds `recall`, `retain` and `reflect` to every subagent's tool list on a hindsight or mnemopi host, though a live 19.2.1 `sdd-reviewer` run on a hindsight host had none; subagent-driven-development, `pi-tools.md` and the README now say both and treat them as possibly present. The reviewer seats' rule against memory tools that write is unchanged.
+- The README recommends four omp settings and says what each one changes, what to set without Anthropic credentials, and which settings to leave alone.
+- It also corrects two notes: the `lsp` tool stays available to subagents whatever `task.enableLsp` says, and whether memory tools reach a subagent depends on the omp version.
+
+Numbers come from live runs on omp 19.8.14, with claude-opus-5-6 at `medium` unless a line says otherwise. All of them are in the [test results](https://github.com/LoneExile/omp-superpowers/blob/v7.1.0-omp.1/docs/specs/2026-12-25-sync-v7.1.0-results.md).
 
 ## [7.0.2-omp.4] - 2026-11-26
 
