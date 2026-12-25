@@ -36,6 +36,8 @@ Security, money, data migrations and changes to existing behavior still wait for
 
 Before it removes a worktree or an [ovnfs](https://github.com/stencil-hq/ovnfs) checkout, the agent looks for work that exists nowhere else: uncommitted files, saved brainstorms and unfinished plans. In an ovnfs checkout it also looks for commits, branches, tags and stashes your folder never got, because `ovnfs rm` deletes those without a word. If it finds any, it lists them and asks, and the checkout stays until you answer.
 
+**This only works when the agent opens the skill.** Sonnet and Opus stopped and asked in every run. Haiku usually cleans up without opening it, and then nothing is checked and the work is deleted, so don't use Haiku for this step.
+
 | Left in an ovnfs checkout | 7.0.2-omp.4 | This release |
 |---|---|---|
 | A saved brainstorm | removed with the checkout in 3 of 3 runs, once for good | kept in 3 of 3 |
@@ -71,7 +73,7 @@ Two of upstream's changes ship here with a fix it does not have yet: a plan titl
 
 ### Known limits
 
-- **Don't use Haiku to finish a branch in an ovnfs checkout.** It usually merges and cleans up without opening the skill, so none of the checks run. In 6 of 6 runs of this release it deleted a half-done branch and a stash.
+- **Haiku and ovnfs checkouts** (see *Cleaning up asks first*): in 6 of 6 runs of this release, Haiku deleted a half-done branch and a stash without asking.
 - When a checkout held two leftover files, 3 of 19 runs asked about only one of them. The checkout stayed each time.
 - Not tested: merge conflicts between parallel tasks, a third fix round, vibe mode, omp versions before 19.8.14, and machines without Anthropic models.
 
