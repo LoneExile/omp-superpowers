@@ -277,6 +277,9 @@ question, where `<path>` is the checkout, "worktree" means the checkout and
 checkout, then repeat Option 1 from `ovnfs apply`, so the folder has the
 commit. On (b), never overwrite a file the folder already has: ask.
 
+If the commits check fails, stop too: those commits exist only in the
+checkout. Say so, and don't suggest `ovnfs rm`.
+
 Once every check passes, remove the checkout with `ovnfs rm <checkout>`, run
 from the folder, only if this session opened it with `ovnfs new` and the
 session's working directory is not inside it. Otherwise leave it and tell
