@@ -51,7 +51,8 @@ WORKTREE_PATH=$(git rev-parse --show-toplevel)
 ```
 
 In an ovnfs checkout (`git config --get ovnfs.checkout` prints its name), run
-both checks below too: there `GIT_DIR == GIT_COMMON`.
+both checks below too: there `GIT_DIR == GIT_COMMON`. Its removal has more
+checks, at the end of Step 5.
 
 If `GIT_DIR != GIT_COMMON`, list files that exist only in this worktree:
 
@@ -299,12 +300,19 @@ stop too: that work exists only in the checkout. List it, ask what to do
 with it (together with any files), and don't suggest `ovnfs rm`. No answer
 means the checkout stays. Then do what they chose, and rerun the checks:
 
-- Bring a branch over, in the folder: `git fetch "$WORKTREE_PATH" <name>:<name>`.
+- Bring a branch over, in the folder:
+  `git fetch "$WORKTREE_PATH" refs/heads/<name>:refs/heads/<name>` (a tag:
+  `refs/tags/` on both sides). If git refuses, the folder has its own
+  `<name>`: use a new name on the right-hand side and say which.
 - Bring a stash over, oldest first, with `<sha>` from
   `git -C "$WORKTREE_PATH" stash list --format='%H %gs'`, in the folder:
   `git fetch "$WORKTREE_PATH" <sha>`, then `git stash store -m "<message>" <sha>`.
-- Delete, only what they named: `git branch -D` or `git stash drop` in the
-  checkout.
+- Delete, only what they named: `git branch -D`, `git tag -d` or
+  `git stash drop` in the checkout.
+
+Before removing, see each thing you brought over in the folder's
+`git branch`, `git tag` or `git stash list`: a commit fetched without a name
+passes the check, and git deletes it later.
 
 Once every check passes, remove the checkout with `ovnfs rm <checkout>`, run
 from the folder, only if this session opened it with `ovnfs new` and the
