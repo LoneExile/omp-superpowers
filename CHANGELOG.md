@@ -6,9 +6,38 @@ A version is `<upstream version>-omp.<n>`: the upstream release this fork is syn
 
 ## [Unreleased]
 
+## [7.1.0-omp.1] - 2026-12-25
+
+Synced to upstream v7.1.0, and fixed for omp 19.8. Everything marked *measured* ran on omp 19.8.14 with claude-opus-5-6 at `medium`, against 7.0.2-omp.4.
+
+### What you will notice
+
+- **Fewer questions before small things get built.** A new script that fits in one file is built at once, and you hear which defaults it chose. A small change to existing code shows you the actual lines and waits for your yes (measured on "add a `--quiet` flag": 3 of 3 runs, before 0 of 3). When the reason for a request is plain, the agent says what it takes it to be instead of asking.
+- **One question now comes with a design you can accept whole.** "Make a website for my bakery" gets one question, then "If I were designing this myself, I would…" (3 of 3). Say yes and it runs with it.
+- **What still waits for you is unchanged:** security, money, migrations, defaults and the rest of the never-small list. "A one-file script that stores my passwords" and "change the default port" changed nothing before an answer, 3 of 3 each.
+- **Cleaning up no longer loses files or commits.** In an ovnfs checkout, a saved brainstorm session was removed with the checkout 3 of 3 times, and once it was gone for good. Now the checkout stays and you are asked, in every run. If you answer "commit them", the commit is brought into your repository before the checkout goes.
+
 ### Changed
 
-- **The README recommends three omp settings**, all off by default: `task.enableEffort` (high-risk task reviews get `effort: "hi"`), `task.showResolvedModelBadge` (see which model each seat ran on) and `astGrep.enabled` (the `ast_grep` tool three seats list), as a `config.yml` block and as `omp config set` commands, plus what to set without Anthropic credentials and which settings to leave at their defaults. It also corrects the `lsp` note: on omp 19.2.1 the `lsp` tool stays available to subagents, and `task.enableLsp` only adds LSP formatting and diagnostics to their edits. The install check's sample roster matches omp 19.2.1.
+- **The subagent-driven-development skill reaches the agent whole.** It had grown to 71 KB, and omp delivers only the first and last 20 KB of a result over 50 KB, so 470 of its 1,120 lines never arrived. `SKILL.md` is now under 20,000 bytes and points to twelve files in `references/` at the step that needs each. The rules are the same; a fresh reader compared the two versions rule by rule. executing-plans got the same treatment, and CI fails if any `SKILL.md` passes 20,000 bytes.
+- **Every agent reads its files whole.** The five agents, their prompt templates and both plan skills follow one rule for reading a plan, brief, report or review package to the last line, with omp's Spotlight on or off. Measured: a 106 KB review package, no line missed either way; before, a reviewer's first read could show 73 of 1,854 lines.
+- **The five agents run on the 5-6 models**, at the same thinking levels as before: sonnet-5-6 for the per-task seats, opus-5-6 for escalation and the final review. The 5-5 models stay as each seat's second choice, for an omp that does not know the 5-6 ones.
+- **From upstream v7.1.0:** work never starts on `main` without your say-so, even after "go ahead"; a plan's own closing checks run before the final review; the final message lists every deferred minor as well as every ruling; each task's brief opens with the plan's header, so its global rules reach every implementer.
+- **`requesting-code-review` no longer asks for a review after every task**, which contradicted the review list.
+
+### Fixed
+
+- **`todo` operations.** The injected mapping named `block` and `unblock`, which omp no longer has.
+- **A plan titled "Phase 2 …" kept no header in its briefs**, so its global rules never reached the implementers. This is upstream's open fix, carried until it ships there.
+- **The check for saved brainstorm sessions came back empty on omp** whenever no plan workspace existed: omp's built-in `find` prints nothing, and no error, when the first of two directories is missing. It now uses one starting directory.
+
+### Worth setting
+
+- **`omp config set task.capEffortAtParent false`.** omp keeps every subagent at or below your session's thinking level, so from a `medium` session the final review, written for `max`, runs at `medium`. The setting covers every subagent on the machine, so others may think longer and cost more. See *Recommended omp settings* in the README, which now lists four settings.
+
+### Documentation
+
+- **The README recommends four omp settings**: `task.capEffortAtParent: false` (above), and three that are off by default: `task.enableEffort` (high-risk task reviews get `effort: "hi"`), `task.showResolvedModelBadge` (see which model each seat ran on) and `astGrep.enabled` (the `ast_grep` tool three seats list), as a `config.yml` block and as `omp config set` commands, plus what to set without Anthropic credentials and which settings to leave at their defaults. It also corrects the `lsp` note: on omp 19.2.1 the `lsp` tool stays available to subagents, and `task.enableLsp` only adds LSP formatting and diagnostics to their edits. The install check's sample roster matches omp 19.2.1.
 - **The memory-tools note is labelled by omp version.** "Memory tools attach only when the agent's `tools:` list names them" was measured on omp 18.4.10. omp 19.2.1's source adds `recall`, `retain` and `reflect` to every subagent's tool list on a hindsight or mnemopi host, though a live 19.2.1 `sdd-reviewer` run on a hindsight host had none; subagent-driven-development, `pi-tools.md` and the README now say both and treat them as possibly present. The reviewer seats' rule against memory tools that write is unchanged.
 
 ## [7.0.2-omp.4] - 2026-11-26
@@ -223,7 +252,8 @@ First release, synced to upstream [v6.4.2](https://github.com/obra/superpowers/b
 - The fork's rewritten subagent-driven-development text invokes its helper scripts through `bash` as well, so a package extractor that drops exec bits cannot break them.
 - `sdd-final-reviewer` carries upstream's new review rules from `code-reviewer.md`, the template it replaces in SDD's final review: the spec is a vision document (behavior it is silent on is graded by what a reasonable person expects), and a "Declined to judge" section that the controller rules on and ledgers like a plan conflict.
 
-[Unreleased]: https://github.com/LoneExile/omp-superpowers/compare/v7.0.2-omp.4...HEAD
+[Unreleased]: https://github.com/LoneExile/omp-superpowers/compare/v7.1.0-omp.1...HEAD
+[7.1.0-omp.1]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.1.0-omp.1
 [7.0.2-omp.4]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.0.2-omp.4
 [7.0.2-omp.3]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.0.2-omp.3
 [7.0.2-omp.2]: https://github.com/LoneExile/omp-superpowers/releases/tag/v7.0.2-omp.2

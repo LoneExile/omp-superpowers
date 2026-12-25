@@ -28,5 +28,13 @@ jobs:
           bash tests/claude-code/test-executing-plans-scripts.sh
           bash tests/diagnosing-superpowers/test-skill-structure.sh
 
+      - name: Skill size, layout and commands
+        run: |
+          bash tests/skill-size/test-skill-size.sh
+          bash tests/skill-layout/test-no-dev-files-in-skills.sh
+          bash tests/sdd-helper-paths/test-sdd-helper-paths.sh
+          bash tests/claude-code/test-worktree-path-policy.sh
+          bash tests/claude-code/test-worktree-finishing-mechanics.sh
+
       - name: npm package
         run: bash scripts/check-npm-package.sh
