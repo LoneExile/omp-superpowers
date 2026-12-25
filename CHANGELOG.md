@@ -19,7 +19,7 @@ A second full review of 7.1.0-omp.1, in a new session. Everything below was foun
 - **Work a task forgot to commit is caught before its review.** A new file nobody added passes every test in the folder but is missing from the review and the merge.
 - **Resuming a plan leaves your own unfinished merge alone.** The skill told the agent to abort any merge in progress. Now it aborts only a merge of one of the plan's own task branches, and asks about any other. (The agents asked in 2 of 2 runs with either text.)
 - **Tests that failed before the plan started don't count against it**, once you say to go on despite them.
-- **The final review and its fix are recorded when they are sent**, so a resumed session does not start a second one.
+- **The final review and its fix are recorded when they are sent.** A resumed session finishes a half-done fix instead of starting over, and runs the review again only when its result was lost with the old session.
 - The visual companion has a start command that works in omp. The old one used a path that does not exist in your project.
 - `/wt` alone does not start the agent, so the prompts and the README now tell you to say go after it.
 

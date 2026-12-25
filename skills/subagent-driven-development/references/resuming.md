@@ -45,9 +45,18 @@ take each task by its last ledger line:
   not added again, and gets the install step and its check again
   (`skill://subagent-driven-development/references/waves.md`).
 
-`Final: review dispatched` and `Final: fix dispatched` mean the final review,
-or its one fix wave, already ran or is running: go on from there, never start
-a second (`skill://subagent-driven-development/references/final-review.md`).
+Then the final review's own lines
+(`skill://subagent-driven-development/references/final-review.md`), the last
+one first:
+- `Final: fix dispatched`: the findings are in
+  `<workspace>/final-fix-brief.md`. Go by the commits since FIX_BASE,
+  `<workspace>/final-fix-report.md` and `git status`: hand what is not fixed
+  yet to a fresh `sdd-implementer`, then run the one scoped re-review. The
+  final review itself is not repeated.
+- `Final: review dispatched`: read `agent://<id>`. If it answers, go on from
+  that result, or wait for a review still running. If the read fails, as it
+  does in a new session, the findings are lost: dispatch the final review
+  again. Never finish on a review whose result you have not read.
 
 Then check the plan checkout. A merge in progress (`git rev-parse -q
 --verify MERGE_HEAD` prints a commit) was interrupted. If that commit is the
