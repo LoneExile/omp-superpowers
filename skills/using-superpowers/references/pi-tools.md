@@ -20,6 +20,10 @@ omp cuts long results. `read` pages at 50 KB; a `skill://` read or a command's o
 
 The short page that ends without a note was measured on 19.8.14: the footer of an 82 KB package named lines 165-343, and that read returned them with nothing after them, 896 lines before the end.
 
+## Running a skill's scripts
+
+`bash scripts/<name>` fails from the repo root ("No such file or directory"), and `omp read skill://…` lists the files but gives no filesystem path. Run `realpath skill://<skill>/scripts` in the `bash` tool once and use the printed path everywhere else. omp's shell resolves `skill://` paths itself (its builtins and in-process coreutils, `realpath` and `ls` among them), but an external program gets the literal URL, and an extension can turn a command into one: RTK rewrites `ls` into `rtk ls`. The invocation lines in the skills stay relative, as upstream wrote them.
+
 ## Subagents
 
 omp ships a built-in `task` tool. Use it for every Superpowers subagent workflow — never conclude that subagent capability is missing.
@@ -50,7 +54,7 @@ The two reviewer seats set `structured: true` in their agent files. With `task.s
 
 Never use the bundled `task` agent for an SDD seat: it lacks the seat's tools, output contract and no-subagent rule, and runs whatever `modelRoles.task` names (else the session model). If `task.enableEffort` is on, `effort: "hi"` on a dispatch raises that one subagent's thinking without changing its model — the only accepted values are `"lo"`, `"med"`, `"hi"`. `"hi"` maps to the model's top supported level, capped by `task.maxEffort`.
 
-**The controller's own level caps every seat.** omp never lets a subagent think harder than the session that spawned it: `task.capEffortAtParent` (default `true`) lowers the agent's level, a level on an override and `effort: "hi"` alike. Measured on 19.8.14: `sdd-reviewer`, shipped at `high`, ran at `low` under a `low` controller. `omp config set task.capEffortAtParent false` (from omp 19.8.7) lets each seat run at its own level. It is a host setting and applies to every subagent, so it is your human partner's to change, not yours. With the cap on, run the controller at `high` or above, or expect weaker reviews.
+**The controller's own level caps every seat.** omp never lets a subagent think harder than the session that spawned it: `task.capEffortAtParent` (default `true`) lowers the agent's level, a level on an override and `effort: "hi"` alike. Measured on 19.8.14: `sdd-reviewer`, shipped at `high`, ran at `low` under a `low` controller. `omp config set task.capEffortAtParent false` (from omp 19.8.7) lets each seat run at its own level. It is a host setting and applies to every subagent, so it is your human partner's to change, not yours. With the cap on, the seats above the controller's level run at the controller's: at `high` the two `max` seats are capped, below `high` the task reviewer too.
 
 ### Tool boundary
 

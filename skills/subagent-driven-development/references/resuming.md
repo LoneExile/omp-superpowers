@@ -1,0 +1,59 @@
+# Resuming From an Existing Ledger
+
+Part of superpowers:subagent-driven-development. Read it when this plan's
+workspace already has a ledger at `<workspace>/progress.md`, before anything
+else.
+
+First get onto the branch the ledger's `Setup:` line names (`git switch`, or
+its worktree): every check below compares against that branch's HEAD.
+
+If its first line
+names your plan file, first find wave tasks that merged before the
+ledger caught up: for every wave task whose branch still exists and that
+has no `merged` line, whatever its last line, the merge happened when the
+branch has commits past its BASE (`git rev-list --count <BASE>..<branch>`
+is 1 or more) AND its tip is an ancestor of the plan branch (`git
+merge-base --is-ancestor <branch> HEAD`); ledger `merged` for it. A
+branch with no commits past BASE also passes the ancestor test; it is an
+unstarted or lost task, never a merged one. Then take each task by its
+last ledger line:
+- `complete`: DONE — do not re-dispatch it; resume at the first task
+  without one.
+- Any wave task without a `complete` line: before you act on it, read
+  `skill://subagent-driven-development/references/waves.md`. Until it merges,
+  its worktree and its branch stand in for your checkout and HEAD.
+- `merged`: clean up its worktree and branch
+  (`skill://subagent-driven-development/references/waves.md`) and
+  write its `complete` line.
+- `dispatched` or `re-dispatched`: mid-implementation. Check `git log`
+  from its BASE (on its task branch, for a wave task whose line names a
+  worktree) and read `agent://<id>` before you dispatch anything.
+- `fix round` or `rebased`: read `agent://<id>` first, and wait for a
+  round still running. A `rebased` round that reported goes back to its
+  merge; a `fix round` line with findings open goes to the next round,
+  and one with none open completes the task
+  (`skill://subagent-driven-development/references/fix-loop.md`). The two kinds of line
+  together count toward the task's three rounds.
+- `review per-task — <class or reason>`: with no `dispatched` line before
+  it, the task has not started; after one, the task reported and awaits
+  that review.
+- `merge stuck`: the run is stopped; wait for your human partner.
+- A worktree that exists for a task with no `dispatched` line is reused,
+  not added again, and gets the install step and its check again
+  (`skill://subagent-driven-development/references/waves.md`).
+
+Then check the plan checkout. A merge in progress (`git rev-parse -q
+--verify MERGE_HEAD` prints a commit) was interrupted: run `git merge
+--abort` and redo that task's merge (`skill://subagent-driven-development/references/waves.md`). A wave of two or
+more whose tasks are all complete still needs its suite run, or its fix
+and rerun, before the next wave or the final review unless its last
+`Wave <K>:` line is `suite pass`
+(`skill://subagent-driven-development/references/waves.md`).
+
+A ledger whose first line names a different plan file — or a stray
+ledger at the old flat path `.superpowers/sdd/progress.md` — is another
+plan's progress: leave it in place and start your own, fresh.
+
+Ledger lines are found by their prefix, never by position: another
+executor sharing this ledger (executing-plans) adds its own `… scripts:`
+line, and each executor adds the one it lacks. 

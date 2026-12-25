@@ -115,7 +115,7 @@ that the fix itself broke nothing.
 ```
 
 **Placeholders:**
-- `agent: sdd-rereviewer` — REQUIRED (see SKILL.md Agent Selection); a
+- `agent: sdd-rereviewer` — REQUIRED (see SKILL.md, Seats); a
   scoped re-review is verdict-only work over a small diff
 - `[BRIEF_FILE]` — the task brief file (same file the implementer worked from)
 - `[FINDINGS]` — the Critical/Important findings and spec gaps from the
