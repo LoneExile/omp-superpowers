@@ -263,7 +263,8 @@ repository."
 
 **The checkout itself:** after Option 1 or a discard, from the folder, check
 what only the checkout holds. `ovnfs rm` never refuses: it deletes
-uncommitted files, git-ignored files and commits the folder never got.
+uncommitted files, git-ignored files, and every branch, commit and stash
+the folder never got. Run all three checks before you ask or remove:
 
 - Files: both Step 2 checks, against the checkout's path
   (`git -C "$WORKTREE_PATH" status --porcelain -uall`, and the
@@ -271,6 +272,16 @@ uncommitted files, git-ignored files and commits the folder never got.
 - Commits, after Option 1: the checkout's HEAD
   (`git -C "$WORKTREE_PATH" rev-parse HEAD`) is in the folder's base branch
   (`git merge-base --is-ancestor <that sha> <base-branch>`).
+- Other branches and stashes: this prints nothing. It lists the checkout's
+  and asks the *folder* (`<folder>`, its path) for each one, so it names
+  what only the checkout has. Asking the checkout about itself always looks
+  clean:
+
+```bash
+{ git -C "$WORKTREE_PATH" for-each-ref --format='%(objectname) %(refname:short)' refs/heads refs/tags
+  git -C "$WORKTREE_PATH" stash list --format='%H %gd: %gs'; } |
+  while read -r sha name; do git -C "<folder>" cat-file -e "$sha" 2>/dev/null || echo "$name"; done
+```
 
 If a check lists files, stop. Leave the checkout as it is and ask Step 6's
 question, where `<path>` is the checkout, "worktree" means the checkout and
@@ -279,8 +290,10 @@ question, where `<path>` is the checkout, "worktree" means the checkout and
 checkout, then repeat Option 1 from `ovnfs apply`, so the folder has the
 commit. On (b), never overwrite a file the folder already has: ask.
 
-If the commits check fails, stop too: those commits exist only in the
-checkout. Say so, and don't suggest `ovnfs rm`.
+If the commits check fails, or the last check names a branch or a stash,
+stop too: they exist only in the checkout. List them, ask what to do with
+them (together with any files), and don't suggest `ovnfs rm`. No answer
+means the checkout stays.
 
 Once every check passes, remove the checkout with `ovnfs rm <checkout>`, run
 from the folder, only if this session opened it with `ovnfs new` and the
